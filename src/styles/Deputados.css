@@ -108,3 +108,46 @@
 .deputados-filters button:focus-visible {
   outline: 2px solid var(--color-primary);
 }
+
+
+@media (max-width: 768px) {
+  .deputados-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .deputado-card {
+    padding: 16px 12px;
+  }
+
+  .deputado-card img {
+    width: 70px;
+    height: 70px;
+  }
+
+  .deputado-card h3 {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .deputados-filters {
+    flex-direction: column;
+  }
+
+  .deputados-filters .search-bar,
+  .deputados-filters select {
+    flex: auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .deputados-filters button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .deputados-grid {
+    grid-template-columns: 1fr;
+  }
+}

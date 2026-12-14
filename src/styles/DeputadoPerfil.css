@@ -56,3 +56,26 @@
 .perfil-voltar:hover {
   text-decoration: underline;
 }
+
+
+@media (max-width: 768px) {
+  .perfil-card {
+    padding: 20px;
+  }
+
+  .perfil-identidade {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .perfil-identidade img {
+    width: 100px;
+    height: 100px;
+  }
+
+  .perfil-dados {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}

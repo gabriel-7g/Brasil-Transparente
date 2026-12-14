@@ -139,3 +139,44 @@
 .despesas-grafico .recharts-wrapper {
   font-size: 12px;
 }
+
+
+@media (max-width: 768px) {
+  .despesas-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .despesas-filters label {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .despesas-filters select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .despesa-card,
+  .despesas-grafico,
+  .despesas-historico {
+    padding: 16px;
+  }
+
+  .despesa-card strong {
+    font-size: 22px;
+  }
+
+  .despesas-table {
+    min-width: 650px;
+  }
+
+  .despesas-grafico {
+    overflow-x: auto;
+  }
+
+  .despesas-grafico .recharts-responsive-container {
+    min-width: 480px;
+  }
+}
+

@@ -1,3 +1,4 @@
+
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
@@ -8,6 +9,7 @@
   background: var(--color-dark);
   color: var(--color-white);
   overflow-y: auto;
+  z-index: 100;
 }
 
 .sidebar-logo {
@@ -47,20 +49,17 @@
   align-items: center;
   gap: 12px;
   padding: 13px 12px;
-  border: none;
   border-radius: 8px;
-  background: transparent;
   color: #cbd5e1;
   font-size: 14px;
-  text-align: left;
   transition: background 0.2s;
 }
 
-.sidebar button:hover {
+.sidebar nav a:hover {
   background: #1e293b;
 }
 
-.sidebar button.active {
+.sidebar nav a.active {
   background: #047857;
   color: var(--color-white);
 }
@@ -71,4 +70,46 @@
   border-top: 1px solid #334155;
   color: #94a3b8;
   font-size: 12px;
+}
+
+.mobile-bar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+    background: var(--color-dark);
+    color: var(--color-white);
+    z-index: 101;
+  }
+
+  .mobile-bar button {
+    display: flex;
+    border: none;
+    background: transparent;
+    color: inherit;
+  }
+
+  .sidebar {
+    top: 64px;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.25s, visibility 0.25s;
+  }
+
+  .sidebar.open {
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .sidebar-logo {
+    display: none;
+  }
 }
