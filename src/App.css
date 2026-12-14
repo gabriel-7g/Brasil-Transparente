@@ -1,0 +1,18 @@
+
+.main-content {
+  margin-left: 260px;
+  min-height: 100vh;
+}
+
+.page-content {
+  padding: 32px;
+}
+
+.page-content h2 {
+  margin-bottom: 8px;
+  font-size: 26px;
+}
+
+.page-content p {
+  color: var(--color-muted);
+}

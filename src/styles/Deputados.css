@@ -1,0 +1,110 @@
+.deputados-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.deputado-card {
+  padding: 24px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.deputado-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px #0000000d;
+}
+
+.deputado-card img {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 12px;
+}
+
+.deputado-card h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.deputado-card p {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-muted);
+}
+
+.search-bar:focus-within {
+  border-color: var(--color-primary);
+}
+
+.search-bar input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-dark);
+  font-size: 14px;
+}
+
+.search-result {
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+
+.deputados-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.deputados-filters .search-bar {
+  flex: 1 1 280px;
+  margin: 0;
+}
+
+.deputados-filters select,
+.deputados-filters button {
+  padding: 12px 16px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-dark);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.deputados-filters select {
+  flex: 1 1 150px;
+}
+
+.deputados-filters button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.deputados-filters button:hover {
+  background: #f1f5f9;
+}
+
+.deputados-filters select:focus-visible,
+.deputados-filters button:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
