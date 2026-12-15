@@ -1,0 +1,131 @@
+
+.historico-parlamentar {
+  margin-top: 32px;
+  padding: 24px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.historico-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.historico-titulo svg,
+.historico-indicadores svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.historico-parlamentar > p {
+  margin: 8px 0 24px;
+  font-size: 14px;
+}
+
+.historico-indicadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.historico-indicadores article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.historico-indicadores span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.historico-indicadores strong {
+  font-size: 28px;
+}
+
+.historico-partidos {
+  margin-bottom: 24px;
+}
+
+.historico-parlamentar h3 {
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+
+.historico-partidos > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.historico-partidos span {
+  padding: 8px 14px;
+  background: #d1fae5;
+  color: #065f46;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.historico-timeline {
+  list-style: none;
+  max-height: 650px;
+  overflow-y: auto;
+  padding: 4px 12px;
+}
+
+.historico-timeline li {
+  position: relative;
+  padding: 0 16px 24px 24px;
+  border-left: 2px solid var(--color-border);
+}
+
+.historico-timeline li::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--color-primary);
+  border-radius: 50%;
+}
+
+.historico-timeline time {
+  color: #047857;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.historico-timeline h4 {
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+.historico-timeline p {
+  margin-bottom: 5px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.historico-nota {
+  margin-top: 20px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .historico-parlamentar {
+    padding: 16px;
+  }
+
+  .historico-indicadores {
+    grid-template-columns: 1fr;
+  }
+}

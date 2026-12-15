@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import Header from '../components/Header/Header'
 import DespesasDeputado from '../components/DespesasDeputado/DespesasDeputado'
+import HistoricoDeputado from '../components/HistoricoDeputado/HistoricoDeputado'
 import { useDeputado } from '../hooks/useDeputado'
 import '../styles/DeputadoPerfil.css'
 
@@ -16,7 +17,7 @@ export default function DeputadoPerfil() {
     ['Nascimento', data?.dataNascimento?.split('-').reverse().join('/')],
     ['Naturalidade', [data?.municipioNascimento, data?.ufNascimento].filter(Boolean).join(' - ')],
     ['Escolaridade', data?.escolaridade],
-    ['Situação parlamentar', deputado?.situacao],
+    ['Última situação registrada', deputado?.situacao],
     ['E-mail', deputado?.gabinete?.email || deputado?.email],
     ['Telefone', deputado?.gabinete?.telefone]
   ]
@@ -38,10 +39,17 @@ export default function DeputadoPerfil() {
           <>
             <section className="perfil-card">
               <div className="perfil-identidade">
-                <img src={deputado.urlFoto} alt={deputado.nome} />
+                {deputado.urlFoto && (
+                  <img src={deputado.urlFoto}
+                    alt={deputado.nome || data.nomeCivil || 'Parlamentar'} />
+                )}
+
                 <div>
-                  <h2>{deputado.nome}</h2>
-                  <p>{deputado.siglaPartido} - {deputado.siglaUf}</p>
+                  <h2>{deputado.nome || data.nomeCivil || 'Nome não informado'}</h2>
+                  <p>
+                    {deputado.siglaPartido || 'Partido não informado'} -
+                    {' '}{deputado.siglaUf || 'UF não informada'}
+                  </p>
                 </div>
               </div>
 
@@ -61,6 +69,7 @@ export default function DeputadoPerfil() {
               </a>
             </section>
 
+            <HistoricoDeputado id={id} />
             <DespesasDeputado id={id} />
           </>
         )}

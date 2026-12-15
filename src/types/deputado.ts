@@ -21,3 +21,15 @@ export interface DeputadoDetalhes {
     } | null
   }
 }
+
+export interface HistoricoParlamentar {
+  dataHora: string | null
+  data?: string | null
+  nome: string | null
+  siglaPartido: string | null
+  siglaUf: string | null
+  idLegislatura: number | null
+  situacao: string | null
+  condicaoEleitoral: string | null
+  descricaoStatus: string | null
+}

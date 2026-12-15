@@ -173,3 +173,33 @@
     min-width: 750px;
   }
 }
+
+
+.ranking-limpar {
+  padding: 12px 16px;
+  background: var(--color-white);
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.ranking-limpar:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.ranking-limpar:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+.ranking-nota p {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.ranking-nota a {
+  color: var(--color-primary);
+  font-weight: 500;
+}

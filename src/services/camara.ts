@@ -1,5 +1,7 @@
 
-import type { Deputado, DeputadoDetalhes } from '../types/deputado'
+import type {
+  Deputado, DeputadoDetalhes, HistoricoParlamentar
+} from '../types/deputado'
 import type { Despesa } from '../types/despesa'
 
 const API_URL = '/api/v2'
@@ -27,8 +29,38 @@ async function getPaginado<T>(endpoint: string): Promise<T[]> {
   return registros
 }
 
-export function getDeputados() {
-  return getPaginado<Deputado>('/deputados?itens=100')
+async function getLegislaturaLocal(id: number): Promise<Deputado[] | null> {
+  try {
+    const response = await fetch(
+      `${import.meta.env.BASE_URL}data/legislatura-${id}.json`
+    )
+
+    if (!response.ok) return null
+
+    const dados = await response.json()
+    return Array.isArray(dados) && dados.length ? dados : null
+  } catch {
+    return null
+  }
+}
+
+export async function getDeputados(legislatura?: number): Promise<Deputado[]> {
+  if (legislatura) {
+    const dados = await getLegislaturaLocal(legislatura)
+
+    if (dados) return dados
+  }
+
+  const filtro = legislatura ? `&idLegislatura=${legislatura}` : ''
+  const dados = await getPaginado<Deputado>(`/deputados?itens=100${filtro}`)
+
+  return dados.map(d => ({
+    ...d,
+    nome: d.nome?.trim() || 'Nome não informado',
+    siglaPartido: d.siglaPartido || 'Não informado',
+    siglaUf: d.siglaUf || 'Não informada',
+    urlFoto: d.urlFoto || ''
+  }))
 }
 
 export async function getDeputado(id: string): Promise<DeputadoDetalhes> {
@@ -44,4 +76,13 @@ export function getDespesas(id: string, ano: number) {
   return getPaginado<Despesa>(
     `/deputados/${id}/despesas?ano=${ano}&itens=100`
   )
+}
+
+export async function getHistorico(id: string): Promise<HistoricoParlamentar[]> {
+  const response = await fetch(`${API_URL}/deputados/${id}/historico`, { headers })
+
+  if (!response.ok) throw new Error('Erro ao buscar histórico parlamentar')
+
+  const { dados } = await response.json()
+  return dados
 }
