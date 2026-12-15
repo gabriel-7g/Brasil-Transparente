@@ -1,5 +1,4 @@
-
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Wallet, Users, Search } from 'lucide-react'
 import Header from '../components/Header/Header'
@@ -67,6 +66,7 @@ export default function DespesasPage() {
       ? b.total - a.total : a.total - b.total)
 
   const total = ranking.reduce((s, d) => s + d.total, 0)
+  const maior = ranking.reduce((m, d) => Math.max(m, d.total), 0) || 1
 
   function alterarAno(valor: number) {
     setAno(valor)
@@ -142,11 +142,11 @@ export default function DespesasPage() {
 
         {(consultaAnos.isPending ||
           (anoSelecionado > 0 && consulta.isPending)) && (
-          <p>Carregando despesas parlamentares...</p>
+          <p className="ranking-estado">Carregando despesas parlamentares...</p>
         )}
 
         {consultaAnos.isError && (
-          <div role="alert">
+          <div role="alert" className="ranking-estado">
             <p>Não foi possível carregar os anos disponíveis.</p>
             <button onClick={() => consultaAnos.refetch()}>
               Tentar novamente
@@ -155,7 +155,7 @@ export default function DespesasPage() {
         )}
 
         {consulta.isError && (
-          <div role="alert">
+          <div role="alert" className="ranking-estado">
             <p>Não foi possível carregar as despesas do ano selecionado.</p>
             <button onClick={() => consulta.refetch()}>
               Tentar novamente
@@ -215,17 +215,27 @@ export default function DespesasPage() {
                           </Link>
                         </td>
 
-                        <td>{d.partidos.join(' / ')}</td>
+                        <td>
+                          {d.partidos.map(p => (
+                            <span key={p} className="ranking-tag">{p}</span>
+                          ))}
+                        </td>
                         <td>{d.estados.join(' / ')}</td>
                         <td>{d.quantidade.toLocaleString('pt-BR')}</td>
-                        <td>{moeda.format(d.total / 100)}</td>
+                        <td style={{
+                          '--pct': Math.max(d.total, 0) / maior
+                        } as CSSProperties}>
+                          {moeda.format(d.total / 100)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
 
                 {!ranking.length && (
-                  <p>Nenhum registro encontrado para os filtros selecionados.</p>
+                  <p className="ranking-vazio">
+                    Nenhum registro encontrado para os filtros selecionados.
+                  </p>
                 )}
               </div>
             </section>

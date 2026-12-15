@@ -10,6 +10,7 @@ import { useDeputados } from '../hooks/useDeputados'
 import { useDespesas } from '../hooks/useDespesas'
 import type { Deputado } from '../types/deputado'
 import type { Despesa } from '../types/despesa'
+import SeletorDeputado from '../components/SeletorDeputado/SeletorDeputado'
 import '../styles/Comparador.css'
 
 const moeda = new Intl.NumberFormat('pt-BR', {
@@ -223,27 +224,19 @@ export default function ComparadorPage() {
             </label>
           ))}
 
-          {seletores.map(s => (
-            <label key={s.titulo}>
-              {s.titulo}
-
-              <select value={s.id}
-                disabled={s.consulta.isPending || s.consulta.isError}
-                onChange={e => s.setId(e.target.value)}>
-                <option value="">Selecione um parlamentar</option>
-
-                {s.deputados.map(({ deputado: d }) => (
-                  <option key={d.id} value={d.id}
-                    disabled={String(d.id) === s.outro}>
-                    {d.nome}
-                  </option>
-                ))}
-              </select>
-
-              {s.consulta.isPending && <span>Carregando parlamentares...</span>}
-              {s.consulta.isError && <span>Erro ao carregar parlamentares.</span>}
-            </label>
-          ))}
+          
+            {seletores.map(s => (
+            <SeletorDeputado
+                key={`${s.titulo}-${s.legislatura}`}
+                titulo={s.titulo}
+                deputados={s.deputados}
+                id={s.id}
+                outro={s.outro}
+                onChange={s.setId}
+                carregando={s.consulta.isPending}
+                erro={s.consulta.isError}
+            />
+            ))}
 
           <label>
             Ano do primeiro parlamentar

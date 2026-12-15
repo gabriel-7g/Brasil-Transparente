@@ -1,4 +1,38 @@
+.ranking-filtros,
+.ranking-indicadores,
+.ranking-painel {
+  --ranking-primary-soft: #ecfdf5;
+  --ranking-primary-ring: rgb(5 150 105 / 0.22);
+  --ranking-primary-strong: #047857; /* mesmo verde do hover original */
+  --ranking-head-bg: #f1f5f9; /* mesmo fundo de cabeçalho original */
+  --ranking-border-strong: #cbd5e1;
+  --ranking-radius-control: 10px;
+  --ranking-radius-card: 14px;
+  --ranking-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.1);
+}
 
+@supports (color: color-mix(in srgb, red 10%, white)) {
+  .ranking-filtros,
+  .ranking-indicadores,
+  .ranking-painel {
+    --ranking-primary-soft: color-mix(
+      in srgb,
+      var(--color-primary) 10%,
+      var(--color-white)
+    );
+    --ranking-primary-ring: color-mix(
+      in srgb,
+      var(--color-primary) 24%,
+      transparent
+    );
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Filtros
+   -------------------------------------------------------------------------- */
 .ranking-filtros {
   display: flex;
   flex-wrap: wrap;
@@ -7,15 +41,38 @@
 }
 
 .ranking-busca,
-.ranking-filtros select {
-  padding: 12px 16px;
-  background: var(--color-white);
+.ranking-filtros select,
+.ranking-limpar {
+  min-height: 46px;
+  padding: 0 16px;
+  background-color: var(--color-white);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--ranking-radius-control);
   color: var(--color-dark);
+  font: inherit; /* o botão estava com a fonte padrão do navegador */
   font-size: 14px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s,
+    color 0.2s;
 }
 
+.ranking-busca:hover,
+.ranking-filtros select:hover,
+.ranking-limpar:hover {
+  border-color: var(--ranking-border-strong);
+}
+
+.ranking-busca:focus-within,
+.ranking-filtros select:focus-visible,
+.ranking-limpar:focus-visible {
+  outline: 2px solid transparent; /* mantém foco visível no modo alto contraste */
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--ranking-primary-ring);
+}
+
+/* Busca */
 .ranking-busca {
   display: flex;
   align-items: center;
@@ -24,6 +81,8 @@
 }
 
 .ranking-busca svg {
+  width: 18px;
+  height: 18px;
   color: var(--color-muted);
   flex-shrink: 0;
 }
@@ -35,18 +94,48 @@
   outline: none;
   background: transparent;
   color: inherit;
+  font: inherit;
 }
 
-.ranking-busca:focus-within,
-.ranking-filtros select:focus-visible {
-  outline: 2px solid var(--color-primary);
+.ranking-busca input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.85;
 }
 
+/* Selects com seta própria (a seta nativa varia entre navegadores) */
 .ranking-filtros select {
   flex: 1 1 140px;
+  padding-right: 40px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
   cursor: pointer;
 }
 
+/* Botão limpar */
+.ranking-limpar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ranking-limpar:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background-color: var(--ranking-primary-soft);
+}
+
+
+/* --------------------------------------------------------------------------
+   Indicadores + painel (mesmo "cartão")
+   -------------------------------------------------------------------------- */
 .ranking-indicadores {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -60,103 +149,324 @@
   padding: 24px;
   background: var(--color-white);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--ranking-radius-card);
+  box-shadow: var(--ranking-shadow);
 }
 
 .ranking-indicadores article {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
 }
 
+/* Ícone dentro de uma "pastilha" com tom suave do verde primário */
 .ranking-indicadores svg {
+  box-sizing: content-box;
+  width: 22px;
+  height: 22px;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--ranking-primary-soft);
   color: var(--color-primary);
+  align-self: flex-start;
 }
 
-.ranking-indicadores span,
-.ranking-painel p {
+.ranking-indicadores span {
   color: var(--color-muted);
   font-size: 14px;
+  font-weight: 500;
 }
 
 .ranking-indicadores strong {
-  font-size: 28px;
+  color: var(--color-dark);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+
+/* --------------------------------------------------------------------------
+   Painel do ranking
+   -------------------------------------------------------------------------- */
+.page-content .ranking-painel > h2 {
+  margin: 0 0 16px;
+  color: var(--color-dark);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
 }
 
 .ranking-painel p {
   margin-bottom: 20px;
+  color: var(--color-muted);
+  font-size: 14px;
 }
 
+/* subtítulo logo abaixo do título fica mais próximo dele */
+.page-content .ranking-painel > h2 + p {
+  margin-top: -10px;
+}
+
+/* Área rolável: vira uma moldura com cantos arredondados */
 .ranking-scroll {
   max-height: 750px;
   overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ranking-border-strong) transparent;
 }
 
-.ranking-table {
+.ranking-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.ranking-scroll::-webkit-scrollbar-thumb {
+  background: var(--ranking-border-strong);
+  border: 2px solid var(--color-white);
+  border-radius: 999px;
+}
+
+.ranking-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+
+/* --------------------------------------------------------------------------
+   Tabela
+   (usa .ranking-painel table, então funciona mesmo que o <table> não
+   tenha a classe ranking-table)
+   -------------------------------------------------------------------------- */
+.ranking-painel table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate; /* com "collapse" a borda do cabeçalho some ao rolar */
+  border-spacing: 0;
   font-size: 14px;
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
-.ranking-table th,
-.ranking-table td {
-  padding: 16px 12px;
-  border-bottom: 1px solid var(--color-border);
+.ranking-painel th,
+.ranking-painel td {
+  padding: 14px 16px;
+  vertical-align: middle;
 }
 
-.ranking-table th {
+.ranking-painel th {
   position: sticky;
   top: 0;
-  background: #f1f5f9;
+  z-index: 1;
+  padding-block: 12px;
+  background: var(--ranking-head-bg);
+  box-shadow: inset 0 -1px 0 var(--color-border);
   color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: left;
   white-space: nowrap;
 }
 
-.ranking-table tr:hover td {
+.ranking-painel td {
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-dark);
+}
+
+.ranking-painel tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ranking-painel tbody tr:hover td {
   background: var(--color-background);
 }
 
-.ranking-table a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 500;
-}
-
-.ranking-table a:hover {
-  color: #047857;
-}
-
-.ranking-table img {
-  width: 42px;
-  height: 42px;
-  object-fit: cover;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.ranking-table td:last-child {
-  font-weight: 600;
+/* Colunas compactas; "Parlamentar" ocupa o espaço que sobra */
+.ranking-painel :is(th, td):not(:nth-child(2)) {
+  width: 1%;
   white-space: nowrap;
 }
 
+/* Posição */
+.ranking-painel td:first-child {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+/* Colunas numéricas (Registros e Valor líquido) alinhadas à direita */
+.ranking-painel :is(th, td):nth-last-child(-n + 2) {
+  text-align: right;
+}
+
+/* Valor líquido */
+.ranking-painel td:last-child {
+  font-weight: 700;
+}
+
+/* Barrinha proporcional ao valor — só aparece se a célula tiver --pct */
+.ranking-painel td:last-child::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  bottom: 7px;
+  width: calc((100% - 32px) * var(--pct, 0));
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  opacity: 0.55;
+}
+
+/* Parlamentar: foto + nome */
+.ranking-painel td a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 240px;
+  color: var(--color-dark);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.ranking-painel td a:hover {
+  color: var(--ranking-primary-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.ranking-painel td a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Foto: era exibida no tamanho original; aqui vira avatar redondo */
+.ranking-painel td img {
+  display: block;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  object-position: center 15%; /* retratos: prioriza o rosto */
+  border-radius: 50%;
+  background: var(--ranking-head-bg);
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    0 0 0 3px var(--color-border);
+}
+
+/* Partido em "pílula" */
+.ranking-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ranking-primary-soft);
+  color: var(--ranking-primary-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ranking-tag + .ranking-tag {
+  margin-left: 4px;
+}
+
+/* Estados: vazio, carregando e erro */
+.ranking-painel p.ranking-vazio {
+  margin: 0;
+  padding: 56px 16px;
+  text-align: center;
+}
+
+.ranking-estado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.ranking-estado p {
+  margin: 0;
+}
+
+.ranking-estado button {
+  padding: 8px 14px;
+  background: var(--color-white);
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ranking-estado button:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+
+/* --------------------------------------------------------------------------
+   Nota de rodapé / fonte dos dados
+   -------------------------------------------------------------------------- */
 .ranking-nota {
   margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
   font-size: 13px;
   line-height: 1.6;
 }
 
+.ranking-nota p {
+  margin: 0 0 8px;
+  font-size: inherit;
+  line-height: 1.6;
+}
+
+.ranking-nota p:last-child {
+  margin-bottom: 0;
+}
+
+.ranking-nota a {
+  color: var(--color-primary);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+.ranking-nota a:hover {
+  text-decoration: underline;
+}
+
+
+/* --------------------------------------------------------------------------
+   Mobile
+   -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
   .ranking-filtros {
-    flex-direction: column;
+    gap: 10px;
   }
 
+  /* busca e "Limpar" em linha cheia; selects de dois em dois */
   .ranking-busca,
+  .ranking-limpar {
+    flex: 1 1 100%;
+  }
+
   .ranking-filtros select {
-    flex: auto;
-    width: 100%;
+    flex: 1 1 calc(50% - 5px);
+    min-width: 0;
   }
 
   .ranking-indicadores {
@@ -169,37 +479,30 @@
     padding: 16px;
   }
 
-  .ranking-table {
-    min-width: 750px;
+  .ranking-indicadores strong {
+    font-size: 26px;
+  }
+
+  .page-content .ranking-painel > h2 {
+    font-size: 20px;
+  }
+
+  .ranking-painel table {
+    min-width: 720px;
+  }
+
+  .ranking-scroll {
+    max-height: 70vh;
   }
 }
 
 
-.ranking-limpar {
-  padding: 12px 16px;
-  background: var(--color-white);
-  color: var(--color-muted);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  font-weight: 500;
-  transition: 0.2s;
-}
-
-.ranking-limpar:hover {
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.ranking-limpar:focus-visible {
-  outline: 2px solid var(--color-primary);
-}
-
-.ranking-nota p {
-  margin-bottom: 8px;
-  line-height: 1.6;
-}
-
-.ranking-nota a {
-  color: var(--color-primary);
-  font-weight: 500;
+/* --------------------------------------------------------------------------
+   Acessibilidade: respeita "reduzir movimento"
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ranking-filtros *,
+  .ranking-painel * {
+    transition: none !important;
+  }
 }
