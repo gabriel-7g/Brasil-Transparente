@@ -178,3 +178,174 @@
     padding: 16px;
   }
 }
+
+
+.legislativo-voltar,
+.legislativo-acoes a,
+.legislativo-timeline a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.legislativo-voltar {
+  margin-bottom: 24px;
+}
+
+.legislativo-painel {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.legislativo-painel h2 {
+  font-size: 19px;
+  color: var(--color-dark);
+}
+
+.legislativo-painel h3 {
+  font-size: 15px;
+  color: var(--color-dark);
+}
+
+.legislativo-painel p {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.legislativo-painel small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.legislativo-informacoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px 0;
+  border-block: 1px solid var(--color-border);
+}
+
+.legislativo-informacoes article,
+.legislativo-autores li {
+  display: grid;
+  gap: 6px;
+}
+
+.legislativo-informacoes strong {
+  color: var(--color-dark);
+  font-size: 14px;
+}
+
+.legislativo-acoes,
+.legislativo-tags,
+.legislativo-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.legislativo-acoes a {
+  padding: 12px 16px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.legislativo-acoes a:hover {
+  border-color: var(--color-primary);
+}
+
+.legislativo-autores {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+
+.legislativo-autores li {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.legislativo-autores a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.legislativo-tags {
+  align-items: flex-start;
+}
+
+.legislativo-tags span {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #dcfce7;
+  color: #047857;
+  font-size: 13px;
+}
+
+.legislativo-timeline {
+  list-style: none;
+  margin-left: 6px;
+}
+
+.legislativo-timeline li {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 0 0 24px 24px;
+  border-left: 2px solid var(--color-border);
+}
+
+.legislativo-timeline li::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--color-primary);
+  border-radius: 50%;
+}
+
+.legislativo-timeline li:last-child {
+  padding-bottom: 0;
+  border-color: transparent;
+}
+
+.legislativo-card-links {
+  margin-top: auto;
+}
+
+.legislativo-card-links a {
+  margin-top: 0;
+}
+
+@media (max-width: 1100px) {
+  .legislativo-informacoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .legislativo-informacoes {
+    grid-template-columns: 1fr;
+  }
+
+  .legislativo-painel {
+    padding: 16px;
+  }
+}

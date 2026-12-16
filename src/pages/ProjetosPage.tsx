@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Search, FileText, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react'
 import Header from '../components/Header/Header'
 import { useProposicoes, useTemas } from '../hooks/useLegislativo'
@@ -106,16 +107,13 @@ export default function ProjetosPage() {
         {resultado && !consulta.isError && (
           <>
             <div className="legislativo-resumo" aria-live="polite">
-              <span>
-                {resultado.dados.length} resultados nesta página
-              </span>
+              <span>{resultado.dados.length} resultados nesta página</span>
               <span>
                 {consulta.isFetching ? 'Atualizando...' : `Página ${resultado.pagina}`}
               </span>
             </div>
 
-            <div className="legislativo-grid"
-              aria-busy={consulta.isFetching}>
+            <div className="legislativo-grid" aria-busy={consulta.isFetching}>
               {resultado.dados.map(projeto => (
                 <article key={projeto.id} className="legislativo-card">
                   <div className="legislativo-card-topo">
@@ -123,16 +121,20 @@ export default function ProjetosPage() {
                     <small>{projeto.ano}</small>
                   </div>
 
-                  <h2>
-                    {projeto.siglaTipo} {projeto.numero}/{projeto.ano}
-                  </h2>
+                  <h2>{projeto.siglaTipo} {projeto.numero}/{projeto.ano}</h2>
 
                   <p>{projeto.ementa || 'Ementa não disponibilizada.'}</p>
 
-                  <a href={`https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${projeto.id}`}
-                    target="_blank" rel="noreferrer">
-                    Consultar na Câmara <ArrowUpRight size={17} />
-                  </a>
+                  <div className="legislativo-card-links">
+                    <Link to={`/projetos/${projeto.id}`}>
+                      Ver detalhes <ChevronRight size={17} />
+                    </Link>
+
+                    <a href={`https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${projeto.id}`}
+                      target="_blank" rel="noreferrer">
+                      Consultar na Câmara <ArrowUpRight size={17} />
+                    </a>
+                  </div>
                 </article>
               ))}
             </div>

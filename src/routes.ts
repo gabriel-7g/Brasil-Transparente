@@ -9,7 +9,7 @@ export const routeGroups = [
     title: 'Acompanhamento legislativo',
     routes: [
       { path: '/', title: 'Visão geral', icon: LayoutDashboard },
-      { path: '/leis', title: 'Leis aprovadas e publicadas', icon: Scale },
+      { path: '/leis', title: 'Leis publicadas', icon: Scale },
       { path: '/projetos', title: 'Projetos e tramitação', icon: FileText },
       { path: '/votacoes', title: 'Votações parlamentares', icon: Vote }
     ]

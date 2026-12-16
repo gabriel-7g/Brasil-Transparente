@@ -9,6 +9,11 @@ import ComparadorPage from './pages/ComparadorPage'
 import DespesasPage from './pages/DespesasPage'
 import DashboardPage from './pages/DashboardPage'
 import ProjetosPage from './pages/ProjetosPage'
+import ProjetoDetalhesPage from './pages/ProjetoDetalhesPage'
+import LeisPage from './pages/LeisPage'
+import LeiDetalhesPage from './pages/LeiDetalhesPage'
+import VotacoesPage from './pages/VotacoesPage'
+import VotacaoDetalhesPage from './pages/VotacaoDetalhesPage'
 import { routes } from './routes'
 import './App.css'
 
@@ -18,7 +23,9 @@ const paginas: Record<string, ReactNode> = {
   '/comparador': <ComparadorPage />,
   '/despesas': <DespesasPage />,
   '/despesas/visao-geral': <DashboardPage />,
-  '/projetos': <ProjetosPage />
+  '/projetos': <ProjetosPage />,
+  '/leis': <LeisPage />,
+  '/votacoes': <VotacoesPage />
 }
 
 export default function App() {
@@ -33,6 +40,9 @@ export default function App() {
           ))}
 
           <Route path="/parlamentares/:id" element={<DeputadoPerfil />} />
+          <Route path="/projetos/:id" element={<ProjetoDetalhesPage />} />
+          <Route path="/leis/:id" element={<LeiDetalhesPage />} />
+          <Route path="/votacoes/:id" element={<VotacaoDetalhesPage />} />
 
           <Route path="*" element={
             <main className="page-content">
