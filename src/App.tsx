@@ -1,3 +1,4 @@
+
 import type { ReactNode } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
 import MainLayout from './layouts/MainLayout'
@@ -14,18 +15,22 @@ import LeisPage from './pages/LeisPage'
 import LeiDetalhesPage from './pages/LeiDetalhesPage'
 import VotacoesPage from './pages/VotacoesPage'
 import VotacaoDetalhesPage from './pages/VotacaoDetalhesPage'
+import PartidosPage from './pages/PartidosPage'
+import SenadoresPage from './pages/SenadoresPage'
 import { routes } from './routes'
 import './App.css'
 
 const paginas: Record<string, ReactNode> = {
   '/': <InicioPage />,
   '/parlamentares': <DeputadosPage />,
+  '/senadores': <SenadoresPage />,
   '/comparador': <ComparadorPage />,
   '/despesas': <DespesasPage />,
   '/despesas/visao-geral': <DashboardPage />,
   '/projetos': <ProjetosPage />,
   '/leis': <LeisPage />,
-  '/votacoes': <VotacoesPage />
+  '/votacoes': <VotacoesPage />,
+  '/partidos': <PartidosPage />
 }
 
 export default function App() {
@@ -35,8 +40,7 @@ export default function App() {
         <Route element={<MainLayout />}>
           {routes.map(({ path, title }) => (
             <Route key={path} path={path}
-              element={paginas[path] ?? <PlaceholderPage title={title} />}
-            />
+              element={paginas[path] ?? <PlaceholderPage title={title} />} />
           ))}
 
           <Route path="/parlamentares/:id" element={<DeputadoPerfil />} />

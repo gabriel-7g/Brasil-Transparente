@@ -8,6 +8,11 @@ export default defineConfig({
       '/api': {
         target: 'https://dadosabertos.camara.leg.br',
         changeOrigin: true
+      },
+      '/senado-api': {
+        target: 'https://legis.senado.leg.br',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/senado-api/, '/dadosabertos')
       }
     }
   }

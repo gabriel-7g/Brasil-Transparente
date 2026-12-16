@@ -1,6 +1,6 @@
 
 import {
-  LayoutDashboard, Scale, FileText, Vote, Users,
+  LayoutDashboard, Scale, FileText, Vote, Users, Landmark,
   ChartPie, Wallet, ChartNoAxesColumn, Flag, BookOpen, Info
 } from 'lucide-react'
 
@@ -17,7 +17,8 @@ export const routeGroups = [
   {
     title: 'Transparência pública',
     routes: [
-      { path: '/parlamentares', title: 'Parlamentares', icon: Users },
+      { path: '/parlamentares', title: 'Deputados federais', icon: Users },
+      { path: '/senadores', title: 'Senadores', icon: Landmark },
       { path: '/despesas/visao-geral', title: 'Painel de despesas', icon: ChartPie },
       { path: '/despesas', title: 'Despesas públicas', icon: Wallet },
       { path: '/comparador', title: 'Comparador', icon: ChartNoAxesColumn },
