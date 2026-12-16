@@ -2,8 +2,8 @@
 import { useState } from 'react'
 import { Landmark, Menu, X } from 'lucide-react'
 import { NavLink } from 'react-router'
-import { routes } from '../../routes'
-import './Sidebar.css'
+import { routeGroups } from '../../routes'
+import './sidebar.css'
 
 export default function Sidebar() {
   const [aberto, setAberto] = useState(false)
@@ -15,7 +15,7 @@ export default function Sidebar() {
           aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={aberto}
           aria-controls="sidebar"
-          onClick={() => setAberto(!aberto)}>
+          onClick={() => setAberto(valor => !valor)}>
           {aberto ? <X size={26} /> : <Menu size={26} />}
         </button>
         <strong>Brasil Transparente</strong>
@@ -28,14 +28,20 @@ export default function Sidebar() {
         </div>
 
         <nav aria-label="Menu principal">
-          <small>MENU PRINCIPAL</small>
+          {routeGroups.map(group => (
+            <section className="sidebar-group" key={group.title}
+              aria-label={group.title}>
+              <small>{group.title}</small>
 
-          {routes.map(({ path, title, icon: Icon }) => (
-            <NavLink key={path} to={path} end={path === '/'}
-              onClick={() => setAberto(false)}>
-              <Icon size={20} />
-              {title}
-            </NavLink>
+              {group.routes.map(({ path, title, icon: Icon }) => (
+                <NavLink key={path} to={path}
+                  end={path === '/' || path === '/despesas'}
+                  onClick={() => setAberto(false)}>
+                  <Icon size={20} />
+                  {title}
+                </NavLink>
+              ))}
+            </section>
           ))}
         </nav>
 

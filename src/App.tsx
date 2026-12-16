@@ -7,13 +7,18 @@ import DeputadosPage from './pages/DeputadosPage'
 import DeputadoPerfil from './pages/DeputadoPerfil'
 import ComparadorPage from './pages/ComparadorPage'
 import DespesasPage from './pages/DespesasPage'
+import DashboardPage from './pages/DashboardPage'
+import ProjetosPage from './pages/ProjetosPage'
 import { routes } from './routes'
 import './App.css'
 
 const paginas: Record<string, ReactNode> = {
+  '/': <PlaceholderPage title="Visão geral legislativa" />,
   '/parlamentares': <DeputadosPage />,
   '/comparador': <ComparadorPage />,
-  '/despesas': <DespesasPage />
+  '/despesas': <DespesasPage />,
+  '/despesas/visao-geral': <DashboardPage />,
+  '/projetos': <ProjetosPage />
 }
 
 export default function App() {

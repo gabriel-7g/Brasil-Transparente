@@ -1,13 +1,36 @@
+
 import {
-  LayoutDashboard, Users, Wallet,
-  ChartNoAxesColumn, Vote, Info
+  LayoutDashboard, Scale, FileText, Vote, Users,
+  ChartPie, Wallet, ChartNoAxesColumn, Flag, BookOpen, Info
 } from 'lucide-react'
 
-export const routes = [
-  { path: '/', title: 'Visão geral', icon: LayoutDashboard },
-  { path: '/parlamentares', title: 'Parlamentares', icon: Users },
-  { path: '/despesas', title: 'Despesas públicas', icon: Wallet },
-  { path: '/comparador', title: 'Comparador', icon: ChartNoAxesColumn },
-  { path: '/votacoes', title: 'Votações', icon: Vote },
-  { path: '/sobre', title: 'Sobre o projeto', icon: Info }
+export const routeGroups = [
+  {
+    title: 'Acompanhamento legislativo',
+    routes: [
+      { path: '/', title: 'Visão geral', icon: LayoutDashboard },
+      { path: '/leis', title: 'Leis aprovadas e publicadas', icon: Scale },
+      { path: '/projetos', title: 'Projetos e tramitação', icon: FileText },
+      { path: '/votacoes', title: 'Votações parlamentares', icon: Vote }
+    ]
+  },
+  {
+    title: 'Transparência pública',
+    routes: [
+      { path: '/parlamentares', title: 'Parlamentares', icon: Users },
+      { path: '/despesas/visao-geral', title: 'Painel de despesas', icon: ChartPie },
+      { path: '/despesas', title: 'Despesas públicas', icon: Wallet },
+      { path: '/comparador', title: 'Comparador', icon: ChartNoAxesColumn },
+      { path: '/partidos', title: 'Partidos políticos', icon: Flag }
+    ]
+  },
+  {
+    title: 'Informação',
+    routes: [
+      { path: '/glossario', title: 'Glossário político', icon: BookOpen },
+      { path: '/sobre', title: 'Sobre o projeto', icon: Info }
+    ]
+  }
 ]
+
+export const routes = routeGroups.flatMap(group => group.routes)

@@ -16,7 +16,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 .sidebar-logo svg {
@@ -36,7 +36,18 @@
 
 .sidebar nav {
   display: grid;
-  gap: 8px;
+  gap: 20px;
+  padding-bottom: 24px;
+}
+
+.sidebar-group {
+  display: grid;
+  gap: 4px;
+}
+
+.sidebar-group + .sidebar-group {
+  border-top: 1px solid #334155;
+  padding-top: 16px;
 }
 
 .sidebar small {
@@ -44,15 +55,26 @@
   font-size: 11px;
 }
 
+.sidebar-group > small {
+  padding: 0 12px 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
 .sidebar nav a {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 12px;
+  padding: 12px;
   border-radius: 8px;
   color: #cbd5e1;
   font-size: 14px;
   transition: background 0.2s;
+}
+
+.sidebar nav a svg {
+  flex-shrink: 0;
 }
 
 .sidebar nav a:hover {
