@@ -1,0 +1,53 @@
+.senador-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.senador-abas button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-dark);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.senador-abas button:hover {
+  border-color: var(--color-primary);
+}
+
+.senador-abas button[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+
+.senador-atividade-filtros {
+  grid-template-columns: 1fr 2fr;
+  margin: 0;
+}
+
+.senador-atividade-filtros label span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .senador-atividade-filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .senador-abas button {
+    flex: 1;
+  }
+}

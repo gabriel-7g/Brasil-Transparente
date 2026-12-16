@@ -1,4 +1,3 @@
-
 import type { ReactNode } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
 import MainLayout from './layouts/MainLayout'
@@ -17,6 +16,7 @@ import VotacoesPage from './pages/VotacoesPage'
 import VotacaoDetalhesPage from './pages/VotacaoDetalhesPage'
 import PartidosPage from './pages/PartidosPage'
 import SenadoresPage from './pages/SenadoresPage'
+import SenadorPerfil from './pages/SenadorPerfil'
 import { routes } from './routes'
 import './App.css'
 
@@ -44,6 +44,7 @@ export default function App() {
           ))}
 
           <Route path="/parlamentares/:id" element={<DeputadoPerfil />} />
+          <Route path="/senadores/:id" element={<SenadorPerfil />} />
           <Route path="/projetos/:id" element={<ProjetoDetalhesPage />} />
           <Route path="/leis/:id" element={<LeiDetalhesPage />} />
           <Route path="/votacoes/:id" element={<VotacaoDetalhesPage />} />

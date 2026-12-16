@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, ArrowUpRight, FileText } from 'lucide-react'
+import VotacoesRelacionadas from '../components/VotacoesRelacionadas/VotacoesRelacionadas'
 import Header from '../components/Header/Header'
 import {
   useProposicao, useAutores, useTemasProposicao, useTramitacoes
@@ -8,13 +9,16 @@ import {
 import '../styles/Legislativo.css'
 
 function formatarData(data?: string | null) {
-  if (!data) return 'Não informada'
-
-  const partes = data.match(/^(\d{4})-(\d{2})-(\d{2})/)
-
+  const partes = data?.match(/^(\d{4})-(\d{2})-(\d{2})/)
   return partes
     ? `${partes[3]}/${partes[2]}/${partes[1]}`
     : 'Não informada'
+}
+
+function formatarInformacao(valor?: string | null) {
+  const texto = valor?.trim()
+  return texto && texto !== '.' && texto !== '-'
+    ? texto : 'Não informado'
 }
 
 function linkValido(url?: string | null) {
@@ -115,7 +119,7 @@ export default function ProjetoDetalhesPage() {
                 {informacoes.map(([titulo, valor]) => (
                   <article key={titulo}>
                     <small>{titulo}</small>
-                    <strong>{valor || 'Não informado'}</strong>
+                    <strong>{formatarInformacao(valor)}</strong>
                   </article>
                 ))}
               </div>
@@ -155,7 +159,9 @@ export default function ProjetoDetalhesPage() {
                             <Link to={`/parlamentares/${deputado}`}>
                               {autor.nome}
                             </Link>
-                          ) : <strong>{autor.nome || 'Não informado'}</strong>}
+                          ) : (
+                            <strong>{autor.nome || 'Não informado'}</strong>
+                          )}
 
                           {autor.tipo && <small>{autor.tipo}</small>}
                         </li>
@@ -176,6 +182,8 @@ export default function ProjetoDetalhesPage() {
               />
             </div>
 
+            <VotacoesRelacionadas key={codigo} id={codigo} />
+
             <SecaoLista titulo="Histórico de tramitação" consulta={tramitacoes}
               renderizar={dados => (
                 <ol className="legislativo-timeline">
@@ -189,8 +197,11 @@ export default function ProjetoDetalhesPage() {
                         {item.siglaOrgao && ` • ${item.siglaOrgao}`}
                       </small>
 
-                      <h3>{item.descricaoTramitacao ||
-                        item.descricaoSituacao || 'Movimentação legislativa'}</h3>
+                      <h3>
+                        {item.descricaoTramitacao ||
+                          item.descricaoSituacao ||
+                          'Movimentação legislativa'}
+                      </h3>
 
                       {item.despacho && <p>{item.despacho}</p>}
 
@@ -212,6 +223,14 @@ export default function ProjetoDetalhesPage() {
                 pela Câmara dos Deputados. A aprovação de uma proposição
                 não significa necessariamente sua transformação em lei.
               </p>
+
+              <p>
+                A ausência de registros de votação não comprova que
+                a proposição nunca tenha sido votada.
+                A identificação individual dos votos depende da
+                disponibilidade dos registros oficiais.
+              </p>
+
               <a href={ficha} target="_blank" rel="noreferrer">
                 Fonte: Câmara dos Deputados
               </a>

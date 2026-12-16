@@ -7,6 +7,12 @@ import { useDeputados } from '../hooks/useDeputados'
 import { getPartidos } from '../services/partidos'
 import { resumirPartidos } from '../utils/composicaoPartidaria'
 import { normalizar } from '../utils/votacoes'
+import {
+  orientacaoPartido, fontePartidos
+} from '../data/orientacaoPolitica'
+import {
+  FiltroOrientacao, EtiquetaOrientacao
+} from '../components/OrientacaoPolitica/OrientacaoPolitica'
 import '../styles/Legislativo.css'
 import '../styles/Partidos.css'
 
@@ -18,6 +24,7 @@ export default function PartidosPage() {
   const [selecionado, setSelecionado] = useState('')
   const [buscaDeputado, setBuscaDeputado] = useState('')
   const [uf, setUf] = useState('')
+  const [ideologia, setIdeologia] = useState('')
 
   const deputados = useDeputados()
 
@@ -51,11 +58,12 @@ export default function PartidosPage() {
   }, [cadastro.data])
 
   const filtrados = partidos.filter(p =>
+    (!ideologia || orientacaoPartido(p.sigla) === ideologia) &&
     normalizar(`${p.sigla} ${nomes.get(p.sigla) ?? ''}`)
       .includes(normalizar(busca.trim()))
   )
 
-  const atual = partidos.find(p => p.sigla === selecionado)
+  const atual = filtrados.find(p => p.sigla === selecionado)
 
   const estados = [...new Set(atual?.membros
     .map(d => d.siglaUf).filter(Boolean) ?? [])].sort()
@@ -67,6 +75,14 @@ export default function PartidosPage() {
 
   function selecionar(sigla: string) {
     setSelecionado(sigla === selecionado ? '' : sigla)
+    setBuscaDeputado('')
+    setUf('')
+  }
+
+  function limparFiltros() {
+    setBusca('')
+    setIdeologia('')
+    setSelecionado('')
     setBuscaDeputado('')
     setUf('')
   }
@@ -91,7 +107,8 @@ export default function PartidosPage() {
         description="Conheça a composição partidária da Câmara dos Deputados." />
 
       <main className="page-content">
-        {deputados.isPending && <p role="status">Carregando composição partidária...</p>}
+        {deputados.isPending &&
+          <p role="status">Carregando composição partidária...</p>}
 
         {deputados.isError && (
           <div className="legislativo-estado" role="alert">
@@ -147,10 +164,28 @@ export default function PartidosPage() {
             <section className="legislativo-painel">
               <h2>Partidos representados</h2>
 
-              <input className="partidos-input" value={busca}
-                aria-label="Pesquisar partido"
-                placeholder="Pesquisar nome ou sigla..."
-                onChange={e => setBusca(e.target.value)} />
+              <div className="legislativo-filtros">
+                <label>
+                  Pesquisar partido
+                  <input className="partidos-input" value={busca}
+                    placeholder="Pesquisar nome ou sigla..."
+                    onChange={e => setBusca(e.target.value)} />
+                </label>
+
+                <FiltroOrientacao
+                  titulo="Orientação política"
+                  valor={ideologia}
+                  alterar={setIdeologia}
+                />
+
+                <button type="button" onClick={limparFiltros}>
+                  Limpar filtros
+                </button>
+              </div>
+
+              <small aria-live="polite">
+                {filtrados.length} de {partidos.length} grupos partidários
+              </small>
 
               <div className="partidos-grid">
                 {filtrados.map(p => (
@@ -158,9 +193,18 @@ export default function PartidosPage() {
                     aria-pressed={selecionado === p.sigla}
                     className={`partidos-card ${selecionado === p.sigla ? 'ativo' : ''}`}
                     onClick={() => selecionar(p.sigla)}>
+
                     <strong>{p.sigla}</strong>
+
+                    <div>
+                      <EtiquetaOrientacao valor={orientacaoPartido(p.sigla)} />
+                    </div>
+
                     <span>{nomes.get(p.sigla) || 'Nome não identificado'}</span>
-                    <small>{p.quantidade} deputados • {percentual(p.percentual)}</small>
+
+                    <small>
+                      {p.quantidade} deputados • {percentual(p.percentual)}
+                    </small>
 
                     <span className="partidos-link">
                       Consultar parlamentares <ChevronRight size={16} />
@@ -179,7 +223,14 @@ export default function PartidosPage() {
                   <button onClick={() => setSelecionado('')}>Fechar</button>
                 </div>
 
-                <p>{nomes.get(atual.sigla)} — {atual.quantidade} deputados</p>
+                <div>
+                  <EtiquetaOrientacao valor={orientacaoPartido(atual.sigla)} />
+                </div>
+
+                <p>
+                  {nomes.get(atual.sigla) || atual.sigla}
+                  {' — '}{atual.quantidade} deputados
+                </p>
 
                 <div className="partidos-filtros">
                   <input className="partidos-input" value={buscaDeputado}
@@ -191,7 +242,9 @@ export default function PartidosPage() {
                     aria-label="Estado"
                     onChange={e => setUf(e.target.value)}>
                     <option value="">Todos os estados</option>
-                    {estados.map(estado => <option key={estado}>{estado}</option>)}
+                    {estados.map(estado => (
+                      <option key={estado}>{estado}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -201,7 +254,9 @@ export default function PartidosPage() {
                   {membros.map(d => (
                     <Link key={d.id} to={`/parlamentares/${d.id}`}
                       className="partidos-membro">
-                      {d.urlFoto && <img src={d.urlFoto} alt="" loading="lazy" />}
+
+                      {d.urlFoto &&
+                        <img src={d.urlFoto} alt="" loading="lazy" />}
 
                       <div>
                         <strong>{d.nome || 'Não informado'}</strong>
@@ -225,14 +280,28 @@ export default function PartidosPage() {
             retornados pela consulta atual, incluindo registros sem
             filiação identificada.
           </p>
+
           <p>
             A composição parlamentar pode mudar durante a legislatura.
             Os dados não representam necessariamente o resultado das eleições.
           </p>
+
           <p>
             A identificação dos nomes utiliza as siglas disponíveis no cadastro.
             Nomes ambíguos não são atribuídos automaticamente.
           </p>
+
+          <p>
+            A classificação política dos partidos utiliza como referência
+            o estudo Perfil do Poder, publicado pelo INESC em 2024.
+            A orientação partidária não determina necessariamente
+            a posição individual de seus parlamentares.
+          </p>
+
+          <a href={fontePartidos} target="_blank" rel="noreferrer">
+            Metodologia da classificação política — INESC 2024
+          </a>
+
           <a href="https://dadosabertos.camara.leg.br/"
             target="_blank" rel="noreferrer">
             Fonte: Dados Abertos da Câmara dos Deputados

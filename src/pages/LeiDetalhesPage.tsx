@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, ArrowUpRight, FileText } from 'lucide-react'
 import Header from '../components/Header/Header'
+import VotacoesRelacionadas from '../components/VotacoesRelacionadas/VotacoesRelacionadas'
 import { leis, formatarData, identificarLei } from '../data/leis'
 import '../styles/Legislativo.css'
 
@@ -52,14 +53,19 @@ export default function LeiDetalhesPage() {
               <p>{lei.resumo}</p>
 
               <h3>Vigência prevista no texto original</h3>
-              <p>{lei.vigencia || 'Consulte as disposições de vigência no texto oficial.'}</p>
+              <p>
+                {lei.vigencia ||
+                  'Consulte as disposições de vigência no texto oficial.'}
+              </p>
 
               <div className="legislativo-acoes">
-                <a href={lei.textoOficial} target="_blank" rel="noreferrer">
+                <a href={lei.textoOficial}
+                  target="_blank" rel="noreferrer">
                   <FileText size={18} /> Texto integral original
                 </a>
 
-                <a href={lei.fonte} target="_blank" rel="noreferrer">
+                <a href={lei.fonte}
+                  target="_blank" rel="noreferrer">
                   Ficha oficial <ArrowUpRight size={18} />
                 </a>
               </div>
@@ -67,6 +73,7 @@ export default function LeiDetalhesPage() {
 
             <section className="legislativo-painel">
               <h2>Projeto legislativo de origem</h2>
+
               <p>
                 Consulte a proposição que originou esta norma,
                 incluindo autoria e histórico de tramitação.
@@ -79,6 +86,11 @@ export default function LeiDetalhesPage() {
               </div>
             </section>
 
+            <VotacoesRelacionadas
+              key={lei.projeto.id}
+              id={lei.projeto.id}
+            />
+
             <footer className="legislativo-nota">
               <p>
                 O resumo possui finalidade informativa e não substitui
@@ -86,7 +98,14 @@ export default function LeiDetalhesPage() {
                 verificadas nas fontes oficiais.
               </p>
 
-              <a href={lei.fonte} target="_blank" rel="noreferrer">
+              <p>
+                As votações exibidas correspondem à proposição de
+                origem na Câmara dos Deputados e não abrangem
+                necessariamente todas as deliberações do Congresso.
+              </p>
+
+              <a href={lei.fonte}
+                target="_blank" rel="noreferrer">
                 Fonte: Câmara dos Deputados
               </a>
             </footer>

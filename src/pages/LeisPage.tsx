@@ -2,8 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Scale, ChevronRight, ArrowUpRight } from 'lucide-react'
 import Header from '../components/Header/Header'
+import FiltroVotacoes from '../components/FiltroVotacoes/FiltroVotacoes'
 import { leis, temas, anos, formatarData, identificarLei } from '../data/leis'
+import { useFiltroVotacoes } from '../hooks/useFiltroVotacoes'
+import type { ModoVotacao } from '../hooks/useFiltroVotacoes'
 import '../styles/Legislativo.css'
+import '../styles/Votacoes.css'
 
 const normalizar = (texto: string) =>
   texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -14,9 +18,12 @@ export default function LeisPage() {
   const [tipo, setTipo] = useState('')
   const [ano, setAno] = useState('')
 
+  const [modoVotacao, setModoVotacao] =
+    useState<ModoVotacao>('todos')
+
   const termo = normalizar(busca.trim())
 
-  const resultado = leis.filter(lei =>
+  const registros = leis.filter(lei =>
     (!tema || lei.tema === tema) &&
     (!tipo || lei.tipo === tipo) &&
     (!ano || String(lei.ano) === ano) &&
@@ -26,19 +33,26 @@ export default function LeisPage() {
     ].join(' ')).includes(termo)
   ).sort((a, b) => b.dataPublicacao.localeCompare(a.dataPublicacao))
 
+  const verificacao = useFiltroVotacoes(
+    leis.map(lei => lei.projeto.id), modoVotacao
+  )
+
+  const resultado = registros.filter(lei =>
+    verificacao.inclui(lei.projeto.id)
+  )
+
   function limpar() {
     setBusca('')
     setTema('')
     setTipo('')
     setAno('')
+    setModoVotacao('todos')
   }
 
   return (
     <>
-      <Header
-        title="Leis publicadas"
-        description="Conheça as normas federais e consulte suas informações oficiais."
-      />
+      <Header title="Leis publicadas"
+        description="Conheça as normas federais e consulte suas informações oficiais." />
 
       <main className="page-content">
         <div className="legislativo-filtros">
@@ -76,12 +90,28 @@ export default function LeisPage() {
           <button onClick={limpar}>Limpar filtros</button>
         </div>
 
+        <FiltroVotacoes
+          valor={modoVotacao}
+          alterar={setModoVotacao}
+          pendente={verificacao.pendente}
+          atualizando={verificacao.atualizando}
+          erro={verificacao.erro}
+          falhas={verificacao.falhas}
+          tentarNovamente={verificacao.refetch}
+        />
+
         <div className="legislativo-resumo" aria-live="polite">
-          <span>{resultado.length} normas encontradas</span>
+          <span>
+            {verificacao.pendente
+              ? 'Verificando votações...'
+              : `${resultado.length} normas encontradas`}
+          </span>
+
           <span>Publicações mais recentes primeiro</span>
         </div>
 
-        <div className="legislativo-grid">
+        <div className="legislativo-grid"
+          aria-busy={verificacao.atualizando}>
           {resultado.map(lei => (
             <article key={lei.id} className="legislativo-card">
               <div className="legislativo-card-topo">
@@ -95,6 +125,14 @@ export default function LeisPage() {
 
               <div className="legislativo-tags">
                 <span>{lei.tema}</span>
+
+                {modoVotacao !== 'todos' && (
+                  <span>
+                    {modoVotacao === 'individuais'
+                      ? 'Votos individuais disponíveis'
+                      : 'Votações registradas'}
+                  </span>
+                )}
               </div>
 
               <div className="legislativo-card-links">
@@ -102,7 +140,8 @@ export default function LeisPage() {
                   Ver detalhes <ChevronRight size={17} />
                 </Link>
 
-                <a href={lei.textoOficial} target="_blank" rel="noreferrer">
+                <a href={lei.textoOficial}
+                  target="_blank" rel="noreferrer">
                   Texto oficial <ArrowUpRight size={17} />
                 </a>
               </div>
@@ -110,18 +149,27 @@ export default function LeisPage() {
           ))}
         </div>
 
-        {!resultado.length && (
+        {!resultado.length && !verificacao.pendente && (
           <p className="legislativo-estado">
-            Nenhuma lei encontrada para os filtros selecionados.
+            Nenhuma lei compatível confirmada para os filtros selecionados.
           </p>
         )}
 
         <footer className="legislativo-nota">
           <p>
-            Esta seção apresenta uma seleção de normas federais verificadas,
+            Esta seção apresenta uma seleção de normas federais cadastradas,
             não a totalidade da legislação brasileira.
           </p>
-          <p>A publicação de uma norma não implica vigência imediata.</p>
+
+          <p>
+            A disponibilidade de votações é verificada a partir
+            da proposição legislativa de origem na Câmara dos Deputados.
+          </p>
+
+          <p>
+            A publicação de uma norma não implica vigência imediata.
+          </p>
+
           <a href="https://www.camara.leg.br/legislacao/"
             target="_blank" rel="noreferrer">
             Fonte: Legislação da Câmara dos Deputados
