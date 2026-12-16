@@ -1,8 +1,8 @@
-
 import type { ReactNode } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
 import MainLayout from './layouts/MainLayout'
 import PlaceholderPage from './pages/PlaceholderPage'
+import InicioPage from './pages/InicioPage'
 import DeputadosPage from './pages/DeputadosPage'
 import DeputadoPerfil from './pages/DeputadoPerfil'
 import ComparadorPage from './pages/ComparadorPage'
@@ -18,7 +18,7 @@ import { routes } from './routes'
 import './App.css'
 
 const paginas: Record<string, ReactNode> = {
-  '/': <PlaceholderPage title="Visão geral legislativa" />,
+  '/': <InicioPage />,
   '/parlamentares': <DeputadosPage />,
   '/comparador': <ComparadorPage />,
   '/despesas': <DespesasPage />,

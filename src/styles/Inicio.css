@@ -1,0 +1,181 @@
+.inicio {
+  display: grid;
+  gap: 24px;
+}
+
+.inicio-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 36px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #0f172a, #064e3b);
+  color: white;
+}
+
+.inicio-banner span {
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.inicio-banner h2 {
+  max-width: 620px;
+  margin: 12px 0;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.3;
+}
+
+.inicio-banner p {
+  max-width: 580px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.inicio-banner > svg {
+  flex-shrink: 0;
+  color: #34d399;
+  opacity: 0.65;
+}
+
+.inicio-banner a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: #059669;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.inicio-banner a:hover {
+  background: #047857;
+}
+
+.inicio-indicadores,
+.inicio-atalhos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.inicio-indicadores article,
+.inicio-atalhos a {
+  min-width: 0;
+  display: flex;
+  gap: 12px;
+  padding: 24px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.inicio-indicadores article {
+  flex-direction: column;
+}
+
+.inicio-indicadores svg,
+.inicio-atalhos svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.inicio-indicadores span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.inicio-indicadores strong {
+  color: var(--color-dark);
+  font-size: 30px;
+}
+
+.inicio-secao {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.inicio-secao h2 {
+  color: var(--color-dark);
+  font-size: 20px;
+}
+
+.inicio-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.inicio-titulo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.inicio-filtros {
+  grid-template-columns: 2fr 1fr auto;
+  margin: 0;
+}
+
+.inicio-nota,
+.inicio-secao small {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.inicio-atalhos a {
+  align-items: center;
+  font-size: 14px;
+  color: var(--color-dark);
+  transition: border-color 0.2s;
+}
+
+.inicio-atalhos a:hover {
+  border-color: var(--color-primary);
+}
+
+.inicio-atalhos a svg:last-child {
+  margin-left: auto;
+}
+
+.inicio .legislativo-nota {
+  margin-top: 0;
+}
+
+@media (max-width: 1200px) {
+  .inicio-atalhos {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .inicio-banner {
+    padding: 24px;
+  }
+
+  .inicio-banner > svg {
+    display: none;
+  }
+
+  .inicio-indicadores,
+  .inicio-filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .inicio-indicadores article {
+    padding: 18px;
+  }
+}
