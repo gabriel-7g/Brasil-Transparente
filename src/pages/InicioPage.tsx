@@ -7,15 +7,12 @@ import {
 } from 'lucide-react'
 import Header from '../components/Header/Header'
 import { useProposicoes, useVotacoes, useTemas } from '../hooks/useLegislativo'
-import { leis, identificarLei, formatarData } from '../data/leis'
+import { identificarLei, formatarData } from '../data/leis'
+import { useLeisPublicadas } from '../hooks/useLeis'
 import { resultadoVotacao, mesAtual } from '../utils/votacoes'
 import type { FiltrosProposicoes, Pagina } from '../types/legislativo'
 import '../styles/Legislativo.css'
 import '../styles/Inicio.css'
-
-const leisRecentes = [...leis]
-  .sort((a, b) => b.dataPublicacao.localeCompare(a.dataPublicacao))
-  .slice(0, 4)
 
 const atalhos = [
   { titulo: 'Parlamentares', path: '/parlamentares', icon: Users },
@@ -67,6 +64,12 @@ function Resultados<T>({ consulta, renderizar }: {
 }
 
 export default function InicioPage() {
+  const { leis } = useLeisPublicadas()
+
+  const leisRecentes = [...leis]
+    .sort((a, b) => b.dataPublicacao.localeCompare(a.dataPublicacao))
+    .slice(0, 4)
+
   const [filtros, setFiltros] = useState<FiltrosProposicoes>({
     siglaTipo: 'PL', itens: 4
   })

@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { Scale, ChevronRight, ArrowUpRight } from 'lucide-react'
 import Header from '../components/Header/Header'
 import FiltroVotacoes from '../components/FiltroVotacoes/FiltroVotacoes'
-import { leis, temas, anos, formatarData, identificarLei } from '../data/leis'
+import { listarTemas, listarAnos, formatarData, identificarLei } from '../data/leis'
+import { useLeisPublicadas } from '../hooks/useLeis'
 import { useFiltroVotacoes } from '../hooks/useFiltroVotacoes'
 import type { ModoVotacao } from '../hooks/useFiltroVotacoes'
 import '../styles/Legislativo.css'
@@ -13,6 +14,10 @@ const normalizar = (texto: string) =>
   texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export default function LeisPage() {
+  const { leis, geradoEm, carregando, erro, refetch } = useLeisPublicadas()
+  const temas = listarTemas(leis)
+  const anos = listarAnos(leis)
+
   const [busca, setBusca] = useState('')
   const [tema, setTema] = useState('')
   const [tipo, setTipo] = useState('')
@@ -90,6 +95,19 @@ export default function LeisPage() {
           <button onClick={limpar}>Limpar filtros</button>
         </div>
 
+        {erro && (
+          <p className="legislativo-estado" role="alert">
+            Não foi possível carregar a base atualizada. Exibindo a seleção local.{' '}
+            <button onClick={() => refetch()}>Tentar novamente</button>
+          </p>
+        )}
+
+        {carregando && (
+          <p className="legislativo-estado" aria-live="polite">
+            Carregando leis publicadas...
+          </p>
+        )}
+
         <FiltroVotacoes
           valor={modoVotacao}
           alterar={setModoVotacao}
@@ -107,7 +125,10 @@ export default function LeisPage() {
               : `${resultado.length} normas encontradas`}
           </span>
 
-          <span>Publicações mais recentes primeiro</span>
+          <span>
+            Publicações mais recentes primeiro
+            {geradoEm && ` · base atualizada em ${new Date(geradoEm).toLocaleDateString('pt-BR')}`}
+          </span>
         </div>
 
         <div className="legislativo-grid"
@@ -140,9 +161,10 @@ export default function LeisPage() {
                   Ver detalhes <ChevronRight size={17} />
                 </Link>
 
-                <a href={lei.textoOficial}
+                <a href={lei.textoOficial ?? lei.fonte}
                   target="_blank" rel="noreferrer">
-                  Texto oficial <ArrowUpRight size={17} />
+                  {lei.textoOficial ? 'Texto oficial' : 'Ficha oficial'}{' '}
+                  <ArrowUpRight size={17} />
                 </a>
               </div>
             </article>
@@ -157,8 +179,8 @@ export default function LeisPage() {
 
         <footer className="legislativo-nota">
           <p>
-            Esta seção apresenta uma seleção de normas federais cadastradas,
-            não a totalidade da legislação brasileira.
+            Esta seção reúne normas federais originadas de proposições da Câmara dos Deputados,
+            atualizadas automaticamente, e não a totalidade da legislação brasileira.
           </p>
 
           <p>

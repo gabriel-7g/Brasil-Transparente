@@ -2,11 +2,13 @@ import { Link, useParams } from 'react-router'
 import { ArrowLeft, ArrowUpRight, FileText } from 'lucide-react'
 import Header from '../components/Header/Header'
 import VotacoesRelacionadas from '../components/VotacoesRelacionadas/VotacoesRelacionadas'
-import { leis, formatarData, identificarLei } from '../data/leis'
+import { formatarData, identificarLei } from '../data/leis'
+import { useLeisPublicadas } from '../hooks/useLeis'
 import '../styles/Legislativo.css'
 
 export default function LeiDetalhesPage() {
   const { id } = useParams()
+  const { leis, carregando } = useLeisPublicadas()
   const lei = leis.find(item => item.id === id)
 
   const informacoes = lei ? [
@@ -30,7 +32,11 @@ export default function LeiDetalhesPage() {
           <ArrowLeft size={18} /> Voltar às leis
         </Link>
 
-        {!lei ? <p role="alert">Norma não encontrada.</p> : (
+        {!lei ? (
+          <p role="alert">
+            {carregando ? 'Carregando norma...' : 'Norma não encontrada.'}
+          </p>
+        ) : (
           <>
             <section className="legislativo-painel">
               <h2>{lei.titulo}</h2>
@@ -59,10 +65,12 @@ export default function LeiDetalhesPage() {
               </p>
 
               <div className="legislativo-acoes">
-                <a href={lei.textoOficial}
-                  target="_blank" rel="noreferrer">
-                  <FileText size={18} /> Texto integral original
-                </a>
+                {lei.textoOficial && (
+                  <a href={lei.textoOficial}
+                    target="_blank" rel="noreferrer">
+                    <FileText size={18} /> Texto integral original
+                  </a>
+                )}
 
                 <a href={lei.fonte}
                   target="_blank" rel="noreferrer">

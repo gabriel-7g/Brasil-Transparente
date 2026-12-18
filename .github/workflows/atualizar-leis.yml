@@ -1,0 +1,45 @@
+name: Atualizar leis publicadas
+
+on:
+  schedule:
+    - cron: '0 9,21 * * *'   # 06h e 18h no horário de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-leis
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Buscar leis novas na API da Câmara
+        run: node scripts/gerarLeis.mjs
+
+      - name: Validar o build
+        run: npm run build
+
+      - name: Publicar alterações
+        run: |
+          if git diff --quiet -- public/data/leis.json; then
+            echo "Sem alterações."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/leis.json
+          git commit -m "chore: atualiza leis publicadas automaticamente"
+          git push

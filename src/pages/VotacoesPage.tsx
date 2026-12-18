@@ -1,14 +1,48 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Vote, Search, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Vote, Search, ChevronLeft, ChevronRight, Info } from 'lucide-react'
 import Header from '../components/Header/Header'
-import { useVotacoes } from '../hooks/useLegislativo'
+import { useVotacoes, useProposicao } from '../hooks/useLegislativo'
 import type { FiltrosVotacoes } from '../types/legislativo'
 import {
-  formatarData, resultadoVotacao, periodoMes, mesAtual
+  formatarData, periodoMes, mesAtual,
+  nomeOrgao, tipoDoItem, resumoResultado, idDaUri
 } from '../utils/votacoes'
 import '../styles/Legislativo.css'
 import '../styles/Votacoes.css'
+
+function ObjetoDaVotacao({ uri }: { uri?: string | null }) {
+  const id = idDaUri(uri)
+  const projeto = useProposicao(id)
+
+  if (!id) return null
+
+  if (projeto.isPending)
+    return <p className="votacao-objeto-carregando">Identificando o projeto votado...</p>
+
+  if (projeto.isError || !projeto.data)
+    return (
+      <div className="votacao-objeto">
+        <small>Projeto relacionado</small>
+        <Link to={`/projetos/${id}`}>
+          Ver projeto <ChevronRight size={16} />
+        </Link>
+      </div>
+    )
+
+  const { siglaTipo, numero, ano, ementa } = projeto.data
+
+  return (
+    <div className="votacao-objeto">
+      <small>Projeto relacionado</small>
+      <strong>{siglaTipo} {numero}/{ano}</strong>
+      {ementa && <p>{ementa}</p>}
+      <Link to={`/projetos/${id}`}>
+        Ver projeto completo <ChevronRight size={16} />
+      </Link>
+    </div>
+  )
+}
 
 export default function VotacoesPage() {
   const [filtros, setFiltros] = useState<FiltrosVotacoes>(() => ({
@@ -30,6 +64,30 @@ export default function VotacoesPage() {
       />
 
       <main className="page-content">
+        <section className="votacoes-aviso votacoes-guia">
+          <Info size={20} aria-hidden="true" />
+
+          <div>
+            <strong>Como ler esta página</strong>
+            <p>
+              Aqui estão as votações feitas pelos deputados no Plenário e nas
+              comissões da Câmara no mês escolhido.
+            </p>
+            <ul>
+              <li>
+                <b>Aprovada</b> ou <b>Não aprovada</b> vale para o item votado
+                (um pedido, um parecer, um trecho ou um projeto). Não significa
+                que algo virou lei.
+              </li>
+              <li>
+                O <b>Plenário</b> reúne todos os deputados. As <b>comissões</b> são
+                grupos menores, organizados por tema, como Saúde ou Educação.
+              </li>
+              <li>Abra uma votação para ver como cada deputado votou.</li>
+            </ul>
+          </div>
+        </section>
+
         <form className="legislativo-filtros votacoes-filtros"
           onSubmit={e => {
             e.preventDefault()
@@ -48,9 +106,9 @@ export default function VotacoesPage() {
           </label>
 
           <label>
-            ID da proposição (opcional)
+            Código do projeto (opcional)
             <input name="projeto" type="number" min={1}
-              placeholder="Identificador da Câmara" />
+              placeholder="Ex.: 2593723 (aparece no endereço da página do projeto)" />
           </label>
 
           <button type="submit">
@@ -80,22 +138,51 @@ export default function VotacoesPage() {
             </div>
 
             <div className="legislativo-grid" aria-busy={consulta.isFetching}>
-              {resultado.dados.map(votacao => (
-                <article key={votacao.id} className="legislativo-card">
-                  <div className="legislativo-card-topo">
-                    <span><Vote size={16} /> {votacao.siglaOrgao || 'Câmara'}</span>
-                    <small>{formatarData(votacao.data)}</small>
-                  </div>
+              {resultado.dados.map(votacao => {
+                const situacao = resumoResultado(votacao.aprovacao)
+                const tipo = tipoDoItem(votacao.descricao)
 
-                  <h2>{resultadoVotacao(votacao.aprovacao)}</h2>
-                  <p>{votacao.descricao || 'Descrição não disponibilizada.'}</p>
-                  <small>ID: {votacao.id}</small>
+                return (
+                  <article key={votacao.id} className="legislativo-card votacao-card">
+                    <div className="legislativo-card-topo">
+                      <span title={nomeOrgao(votacao.siglaOrgao)}>
+                        <Vote size={16} /> {votacao.siglaOrgao || 'Câmara'}
+                      </span>
+                      <small>{formatarData(votacao.data)}</small>
+                    </div>
 
-                  <Link to={`/votacoes/${encodeURIComponent(votacao.id)}`}>
-                    Consultar votação <ChevronRight size={17} />
-                  </Link>
-                </article>
-              ))}
+                    <small className="votacao-orgao">
+                      {nomeOrgao(votacao.siglaOrgao)}
+                    </small>
+
+                    <div className="votacao-selos">
+                      <span className={`votacao-selo votacao-selo-${situacao.classe}`}>
+                        {situacao.texto}
+                      </span>
+
+                      {tipo && (
+                        <span className="votacao-selo votacao-selo-tipo"
+                          title={tipo.explicacao}>
+                          {tipo.nome}
+                        </span>
+                      )}
+                    </div>
+
+                    <ObjetoDaVotacao uri={votacao.uriProposicaoObjeto} />
+
+                    <div className="votacao-decisao">
+                      <small>O que foi decidido</small>
+                      <p>{votacao.descricao || 'Descrição não disponibilizada.'}</p>
+                    </div>
+
+                    <Link to={`/votacoes/${encodeURIComponent(votacao.id)}`}>
+                      Ver votos dos deputados <ChevronRight size={17} />
+                    </Link>
+
+                    <small className="votacao-codigo">Código da votação: {votacao.id}</small>
+                  </article>
+                )
+              })}
             </div>
 
             {!resultado.dados.length && !consulta.isFetching && (

@@ -14,5 +14,12 @@ export interface Lei {
     nome: string
   }
   fonte: string
-  textoOficial: string
+  textoOficial?: string
+  origem?: 'curada' | 'automatica'
+}
+
+export interface LeisPublicadas {
+  geradoEm: string
+  fonte: string
+  leis: Lei[]
 }

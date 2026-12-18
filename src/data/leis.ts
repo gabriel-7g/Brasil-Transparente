@@ -1,4 +1,3 @@
-
 import type { Lei } from '../types/lei'
 
 const base = 'https://www2.camara.leg.br/legin/fed'
@@ -64,10 +63,11 @@ export const leis: Lei[] = [
   }
 ]
 
-export const temas = [...new Set(leis.map(lei => lei.tema))].sort()
+export const listarTemas = (lista: Lei[]) =>
+  [...new Set(lista.map(lei => lei.tema))].sort()
 
-export const anos = [...new Set(leis.map(lei => lei.ano))]
-  .sort((a, b) => b - a)
+export const listarAnos = (lista: Lei[]) =>
+  [...new Set(lista.map(lei => lei.ano))].sort((a, b) => b - a)
 
 export const formatarData = (data: string) =>
   data.split('-').reverse().join('/')

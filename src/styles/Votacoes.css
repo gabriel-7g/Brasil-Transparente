@@ -465,3 +465,119 @@
     font-size: 17px;
   }
 }
+
+
+
+/* ===== Página de votações: leitura mais clara ===== */
+
+.votacoes-guia {
+  margin-bottom: 24px;
+}
+
+.votacoes-guia ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #1e40af;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.votacao-card {
+  gap: 12px;
+}
+
+.votacao-orgao {
+  margin-top: -4px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.votacao-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.votacao-selo {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.votacao-selo-aprovada {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.votacao-selo-rejeitada {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.votacao-selo-neutra {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.votacao-selo-tipo {
+  background: #eff6ff;
+  color: #1e40af;
+  cursor: help;
+}
+
+.votacao-objeto,
+.votacao-decisao {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--color-background);
+}
+
+.votacao-objeto small,
+.votacao-decisao small {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.votacao-objeto strong {
+  color: var(--color-dark);
+  font-size: 15px;
+}
+
+.votacao-objeto p,
+.votacao-decisao p {
+  margin: 0;
+  color: var(--color-dark);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.votacao-objeto p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.legislativo-card .votacao-objeto a {
+  margin-top: 0;
+  font-size: 13px;
+}
+
+.votacao-objeto-carregando {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.votacao-codigo {
+  color: var(--color-muted);
+  font-size: 11px;
+  opacity: 0.8;
+}
