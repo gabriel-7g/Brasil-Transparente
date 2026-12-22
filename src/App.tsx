@@ -17,6 +17,8 @@ import VotacaoDetalhesPage from './pages/VotacaoDetalhesPage'
 import PartidosPage from './pages/PartidosPage'
 import SenadoresPage from './pages/SenadoresPage'
 import SenadorPerfil from './pages/SenadorPerfil'
+import GlossarioPage from './pages/GlossarioPage'
+import SobrePage from './pages/SobrePage'
 import { routes } from './routes'
 import './App.css'
 
@@ -30,7 +32,9 @@ const paginas: Record<string, ReactNode> = {
   '/projetos': <ProjetosPage />,
   '/leis': <LeisPage />,
   '/votacoes': <VotacoesPage />,
-  '/partidos': <PartidosPage />
+  '/partidos': <PartidosPage />,
+  '/glossario': <GlossarioPage />,
+  '/sobre': <SobrePage />
 }
 
 export default function App() {

@@ -62,6 +62,9 @@ interface PerfilSenador {
   }
 }
 
+// Usa o proxy do Vite (/senado-api) para evitar CORS no navegador.
+const BASE_URL = '/senado-api'
+
 export function comoLista<T>(valor: Lista<T>): T[] {
   return Array.isArray(valor) ? valor : valor ? [valor] : []
 }
@@ -70,7 +73,7 @@ async function consultar<T>(id: string, recurso = '', signal?: AbortSignal) {
   if (!/^\d+$/.test(id)) throw new Error('Identificador inválido')
 
   const resposta = await fetch(
-    `/senado-api/senador/${id}${recurso}.json`,
+    `${BASE_URL}/senador/${id}${recurso}.json`,
     { headers: { Accept: 'application/json' }, signal }
   )
 

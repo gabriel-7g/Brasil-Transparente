@@ -1,3 +1,12 @@
+interface RespostaPartidos {
+  dados: { id: number; sigla: string; nome: string; uri: string }[]
+  links: { rel: string; href: string }[]
+}
+
+// API oficial de Dados Abertos da Câmara dos Deputados.
+// Funciona no build estático do Vite sem servidor proxy.
+const API_URL = 'https://dadosabertos.camara.leg.br/api/v2'
+
 export interface Partido {
   id: number
   sigla: string
@@ -5,18 +14,13 @@ export interface Partido {
   uri: string
 }
 
-interface RespostaPartidos {
-  dados: Partido[]
-  links: { rel: string; href: string }[]
-}
-
-export async function getPartidos(signal?: AbortSignal) {
+export async function getPartidos(signal?: AbortSignal): Promise<Partido[]> {
   const partidos: Partido[] = []
   let pagina = 1
 
   while (true) {
     const resposta = await fetch(
-      `/api/v2/partidos?itens=100&pagina=${pagina}`,
+      `${API_URL}/partidos?itens=100&pagina=${pagina}`,
       { headers: { Accept: 'application/json' }, signal }
     )
 
@@ -36,5 +40,7 @@ export async function getPartidos(signal?: AbortSignal) {
     pagina++
   }
 
-  return [...new Map(partidos.map(p => [p.id, p])).values()]
+  const unicos = new Map<number, Partido>()
+  for (const p of partidos) unicos.set(p.id, p)
+  return [...unicos.values()]
 }

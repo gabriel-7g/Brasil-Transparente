@@ -5,7 +5,9 @@ import type {
   FiltrosProposicoes, FiltrosVotacoes
 } from '../types/legislativo'
 
-const API_URL = '/api/v2'
+// API oficial de Dados Abertos da Câmara dos Deputados.
+// Funciona no build estático do Vite sem servidor proxy.
+const API_URL = 'https://dadosabertos.camara.leg.br/api/v2'
 
 type Parametros = Record<string, string | number | undefined>
 
@@ -21,8 +23,9 @@ async function consultar<T>(
       query.set(chave, String(valor))
   }
 
+  const sufixo = query.size ? `?${query}` : ''
   const resposta = await fetch(
-    `${API_URL}${endpoint}${query.size ? `?${query}` : ''}`,
+    `${API_URL}${endpoint}${sufixo}`,
     { headers: { Accept: 'application/json' }, signal }
   )
 

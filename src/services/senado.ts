@@ -1,15 +1,26 @@
-import type { Senador, RespostaSenado } from '../types/senador'
+import type { Senador } from '../types/senador'
+
+// Usa o proxy do Vite (/senado-api) para evitar CORS no navegador.
+// O proxy reescreve para https://legis.senado.leg.br/dadosabertos
+const BASE_URL = '/senado-api'
 
 export async function getSenadores(signal?: AbortSignal): Promise<Senador[]> {
-  const resposta = await fetch('/senado-api/senador/lista/atual.json', {
-    headers: { Accept: 'application/json' }, signal
-  })
+  const resposta = await fetch(
+    `${BASE_URL}/senador/lista/atual.json`,
+    { headers: { Accept: 'application/json' }, signal }
+  )
 
   if (!resposta.ok)
     throw new Error(`Erro ao consultar o Senado (${resposta.status})`)
 
-  const json = await resposta.json() as RespostaSenado
-  const registros = json.ListaParlamentarEmExercicio?.Parlamentares?.Parlamentar
+  const json = await resposta.json() as {
+    ListaParlamentarEmExercicio?: {
+      Parlamentares?: { Parlamentar?: unknown }
+    }
+  }
+
+  const registros =
+    json.ListaParlamentarEmExercicio?.Parlamentares?.Parlamentar
 
   if (!Array.isArray(registros))
     throw new Error('Resposta inválida da API do Senado')
@@ -17,25 +28,27 @@ export async function getSenadores(signal?: AbortSignal): Promise<Senador[]> {
   const senadores = new Map<string, Senador>()
 
   for (const registro of registros) {
-    const p = registro.IdentificacaoParlamentar
+    const p = (registro as any)?.IdentificacaoParlamentar
     const id = String(p?.CodigoParlamentar ?? '')
 
     if (!p || !/^\d+$/.test(id)) continue
 
+    const mandato = (registro as any)?.Mandato
     senadores.set(id, {
       id,
       nome: p.NomeParlamentar || 'Não informado',
       nomeCompleto: p.NomeCompletoParlamentar || '',
       partido: p.SiglaPartidoParlamentar || 'Não informado',
-      uf: p.UfParlamentar || registro.Mandato?.UfParlamentar || '',
-      foto: p.UrlFotoParlamentar?.replace(/^http:/, 'https:') || '',
+      uf: p.UfParlamentar || mandato?.UfParlamentar || '',
+      foto: String(p.UrlFotoParlamentar || '').replace(/^http:/, 'https:') || '',
       email: p.EmailParlamentar || '',
-      participacao: registro.Mandato?.DescricaoParticipacao || 'Não informada'
+      participacao: mandato?.DescricaoParticipacao || 'Não informada'
     })
   }
 
   return [...senadores.values()].sort((a, b) =>
-    a.nome.localeCompare(b.nome, 'pt-BR'))
+    a.nome.localeCompare(b.nome, 'pt-BR')
+  )
 }
 
 export function resumirSenadores(senadores: Senador[]) {

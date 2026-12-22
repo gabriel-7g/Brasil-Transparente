@@ -10,6 +10,9 @@ export interface AtividadeSenado {
   url?: string
 }
 
+// Usa o proxy do Vite (/senado-api) para evitar CORS no navegador.
+const BASE_URL = '/senado-api'
+
 const objeto = (valor: unknown): Registro =>
   valor && typeof valor === 'object' && !Array.isArray(valor)
     ? valor as Registro : {}
@@ -22,8 +25,6 @@ const lista = (valor: unknown): Registro[] =>
   Array.isArray(valor) ? valor.map(objeto)
     : valor && typeof valor === 'object' ? [objeto(valor)] : []
 
-const base = 'https://legis.senado.leg.br/dadosabertos'
-
 async function consultar(
   recurso: string,
   parametros: Record<string, string>,
@@ -31,9 +32,10 @@ async function consultar(
 ): Promise<Registro[]> {
   const busca = new URLSearchParams(parametros)
 
-  const resposta = await fetch(`/senado-api/${recurso}?${busca}`, {
-    headers: { Accept: 'application/json' }, signal
-  })
+  const resposta = await fetch(
+    `${BASE_URL}/${recurso}?${busca}`,
+    { headers: { Accept: 'application/json' }, signal }
+  )
 
   if (!resposta.ok)
     throw new Error(`Erro na API do Senado (${resposta.status})`)
@@ -64,7 +66,7 @@ export async function getProposicoesSenador(
       data: texto(p.dataApresentacao),
       autoria: texto(p.autoria),
       url: /^\d+$/.test(codigo)
-        ? `${base}/processo/${codigo}.json` : undefined
+        ? `${BASE_URL}/processo/${codigo}.json` : undefined
     }
   }).sort((a, b) => b.data.localeCompare(a.data))
 }
@@ -112,8 +114,8 @@ export async function getVotacoesSenador(
         ? 'Votação secreta — direção não divulgada'
         : voto || 'Voto individual não identificado',
       url: /^\d+$/.test(sessao)
-        ? `${base}/votacao?codigoSessao=${sessao}`
-        : `${base}/votacao?${new URLSearchParams(parametros)}`
+        ? `${BASE_URL}/votacao?codigoSessao=${sessao}`
+        : `${BASE_URL}/votacao?${new URLSearchParams(parametros)}`
     }
   }).sort((a, b) => b.data.localeCompare(a.data))
 }
