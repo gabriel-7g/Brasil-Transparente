@@ -1,265 +1,374 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
-  ArrowLeft, ArrowUpRight, User, Landmark, Flag, Mail, Phone
+  ArrowLeft, Landmark, Mail, Phone, MapPin, Calendar,
+  Users, ExternalLink, RefreshCw, AlertTriangle,
+  Building2, UserCheck, Clock, FileText
 } from 'lucide-react'
-import Header from '../components/Header/Header'
-import {
-  useSenadorPerfil, useMandatosSenador, useFiliacoesSenador
-} from '../hooks/useSenadorPerfil'
-import { comoLista } from '../services/senadorPerfil'
-import { formatarData } from '../utils/votacoes'
-import '../styles/Legislativo.css'
 import '../styles/SenadorPerfil.css'
-import AtividadeSenador from '../components/AtividadeSenador/AtividadeSenador'
 
-function Secao<T>({ titulo, consulta, renderizar }: {
-  titulo: string
-  consulta: {
-    data?: T[]
-    isPending: boolean
-    isError: boolean
-    refetch: () => unknown
+const API_SENADO = '/senado-api'
+
+type Suplente = {
+  nome: string
+  cargo: string
+}
+
+type Mandato = {
+  participacao: string
+  uf: string
+  dataInicio: string
+  dataFim: string
+  periodoPrevisto: string
+  legislaturas: string
+  periodosExercicio: string[]
+  suplentes: Suplente[]
+}
+
+type PerfilSenador = {
+  id: string
+  nome: string
+  nomeCompleto: string
+  partido: string
+  uf: string
+  foto: string
+  email: string
+  telefone: string
+  endereco: string
+  nascimento: string
+  naturalidade: string
+  casaLegislativa: string
+  paginaOficial: string
+  mandatos: Mandato[]
+}
+
+function normalizar(txt: string) {
+  return (txt || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+}
+
+function iniciais(nome: string) {
+  const partes = (nome || '').trim().split(/\s+/).filter(Boolean)
+  if (!partes.length) return '?'
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase()
+  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase()
+}
+
+function comoArray<T>(valor: T | T[] | undefined | null): T[] {
+  if (!valor) return []
+  return Array.isArray(valor) ? valor : [valor]
+}
+
+function formatarPeriodo(inicio?: string, fim?: string) {
+  const i = inicio ? inicio.split('-').reverse().join('/') : ''
+  const f = fim ? fim.split('-').reverse().join('/') : ''
+  if (i && f) return `${i} a ${f}`
+  if (i) return `${i} — Sem término informado`
+  if (f) return `Até ${f}`
+  return 'Não informado'
+}
+
+function extrairMandatos(p: any): Mandato[] {
+  const lista = comoArray(p?.Mandatos?.Mandato)
+  return lista.map((m: any) => {
+    const part = m?.DescricaoParticipacao || 'Mandato'
+    const uf = m?.UfParlamentar || p?.IdentificacaoParlamentar?.UfParlamentar || ''
+    const dataInicio = m?.DataInicio || ''
+    const dataFim = m?.DataFim || ''
+
+    const legislaturas: string[] = []
+    const n1 = m?.PrimeiraLegislaturaDoMandato?.NumeroLegislatura
+    const n2 = m?.SegundaLegislaturaDoMandato?.NumeroLegislatura
+    if (n1) legislaturas.push(String(n1))
+    if (n2) legislaturas.push(String(n2))
+
+    const periodoPrevisto =
+      m?.PrimeiraLegislaturaDoMandato && m?.SegundaLegislaturaDoMandato
+        ? `${formatarPeriodo(
+            m.PrimeiraLegislaturaDoMandato.DataInicio,
+            m.SegundaLegislaturaDoMandato.DataFim
+          )}`
+        : formatarPeriodo(dataInicio, dataFim)
+
+    const periodos = comoArray(m?.PeriodosExercicio?.PeriodoExercicio).map((pe: any) =>
+      formatarPeriodo(pe?.DataInicio, pe?.DataFim)
+    )
+
+    const suplentes = comoArray(m?.Suplentes?.Suplente).map((s: any) => {
+      const ident = s?.IdentificacaoParlamentar || s
+      return {
+        nome: ident?.NomeParlamentar || ident?.NomeCompletoParlamentar || 'Sem nome',
+        cargo: s?.DescricaoParticipacao || 'Suplente'
+      }
+    })
+
+    return {
+      participacao: part,
+      uf,
+      dataInicio,
+      dataFim,
+      periodoPrevisto,
+      legislaturas: legislaturas.length ? legislaturas.join(' e ') : 'Não informada',
+      periodosExercicio: periodos.length ? periodos : [formatarPeriodo(dataInicio, dataFim)],
+      suplentes
+    }
+  })
+}
+
+async function buscarPerfil(id: string): Promise<PerfilSenador> {
+  const res = await fetch(`${API_SENADO}/senador/${id}.json`, {
+    headers: { Accept: 'application/json' }
+  })
+  if (!res.ok) throw new Error('Falha ao consultar Senado Federal')
+
+  const json = await res.json()
+  const p = json?.DetalheParlamentar?.Parlamentar
+  if (!p) throw new Error('Senador não encontrado')
+
+  const ident = p?.IdentificacaoParlamentar || {}
+  const dados = p?.DadosBasicosParlamentar || {}
+
+  const naturalidade = [dados?.Naturalidade, dados?.UfNaturalidade]
+    .filter(Boolean)
+    .join(' - ')
+
+  return {
+    id: String(ident?.CodigoParlamentar || id),
+    nome: ident?.NomeParlamentar || 'Sem nome',
+    nomeCompleto: ident?.NomeCompletoParlamentar || ident?.NomeParlamentar || 'Não informado',
+    partido: ident?.SiglaPartidoParlamentar || 'S/Partido',
+    uf: ident?.UfParlamentar || '-',
+    foto: ident?.UrlFotoParlamentar || '',
+    email: ident?.EmailParlamentar || dados?.CorreioEletronico || '',
+    telefone: dados?.TelefoneParlamentar || '',
+    endereco: dados?.EnderecoParlamentar || '',
+    nascimento: dados?.DataNascimento || '',
+    naturalidade: naturalidade || 'Não informada',
+    casaLegislativa: 'Senado Federal',
+    paginaOficial: ident?.UrlPaginaParlamentar || '',
+    mandatos: extrairMandatos(p)
   }
-  renderizar: (item: T, indice: number) => ReactNode
-}) {
-  return (
-    <section className="legislativo-painel">
-      <h2>{titulo}</h2>
-
-      {consulta.isPending ? <p role="status">Carregando...</p>
-        : consulta.isError ? (
-          <div className="legislativo-estado" role="alert">
-            <p>Não foi possível carregar as informações.</p>
-            <button onClick={() => consulta.refetch()}>
-              Tentar novamente
-            </button>
-          </div>
-        ) : consulta.data?.length ? (
-          <div className="senador-historico">
-            {consulta.data.map(renderizar)}
-          </div>
-        ) : <p>Nenhum registro disponibilizado.</p>}
-    </section>
-  )
 }
 
 export default function SenadorPerfil() {
-  const { id = '' } = useParams()
-  const valido = /^\d+$/.test(id)
+  const { id } = useParams<{ id: string }>()
+  const [senador, setSenador] = useState<PerfilSenador | null>(null)
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
+  const [fotoErro, setFotoErro] = useState(false)
 
-  const consulta = useSenadorPerfil(id)
-  const mandatos = useMandatosSenador(id)
-  const filiacoes = useFiliacoesSenador(id)
+  const carregar = async () => {
+    if (!id) return
+    setCarregando(true)
+    setErro('')
+    setFotoErro(false)
+    try {
+      const dados = await buscarPerfil(id)
+      setSenador(dados)
+    } catch {
+      setErro('Não foi possível carregar o perfil deste senador agora.')
+    } finally {
+      setCarregando(false)
+    }
+  }
 
-  const perfil = consulta.data
-  const p = perfil?.IdentificacaoParlamentar
-  const dados = perfil?.DadosBasicosParlamentar
+  useEffect(() => {
+    carregar()
+  }, [id])
 
-  const telefones = comoLista(perfil?.Telefones?.Telefone)
-    .filter(t => t.NumeroTelefone && t.IndicadorFax === 'Não')
+  if (carregando) {
+    return (
+      <main className="sen-perfil-page">
+        <p className="sp-loading">
+          <RefreshCw size={16} /> Carregando perfil do senador...
+        </p>
+      </main>
+    )
+  }
 
-  const oficial = `https://www25.senado.leg.br/web/senadores/senador/-/perfil/${id}`
+  if (erro || !senador) {
+    return (
+      <main className="sen-perfil-page">
+        <div className="sp-erro" role="alert">
+          <AlertTriangle size={18} />
+          <span>{erro || 'Senador não encontrado.'}</span>
+          <button type="button" onClick={carregar}>Tentar novamente</button>
+        </div>
+        <Link to="/senadores" className="sp-voltar">
+          <ArrowLeft size={16} /> Voltar aos senadores
+        </Link>
+      </main>
+    )
+  }
 
-  const informacoes = [
-    ['Nome completo', p?.NomeCompletoParlamentar],
-    ['Partido informado', p?.SiglaPartidoParlamentar],
-    ['Estado representado', p?.UfParlamentar],
-    ['Nascimento', formatarData(dados?.DataNascimento)],
-    ['Naturalidade', [dados?.Naturalidade, dados?.UfNaturalidade]
-      .filter(Boolean).join(' - ')],
-    ['Casa legislativa', 'Senado Federal']
-  ]
+  const mandatoAtual = senador.mandatos[0]
+  const semFoto = !senador.foto || fotoErro
 
   return (
-    <>
-      <Header title={p?.NomeParlamentar || 'Perfil do senador'}
-        description="Conheça a trajetória e os registros oficiais do parlamentar." />
-
-      <main className="page-content">
-        <Link className="legislativo-voltar" to="/senadores">
-          <ArrowLeft size={18} /> Voltar aos senadores
+    <main className="sen-perfil-page">
+      <div className="sp-topbar">
+        <Link to="/senadores" className="sp-voltar">
+          <ArrowLeft size={16} /> Voltar aos senadores
         </Link>
 
-        {!valido ? <p role="alert">Identificador inválido.</p>
-          : consulta.isPending ? <p role="status">Carregando perfil...</p>
-          : consulta.isError || !p ? (
-            <div className="legislativo-estado" role="alert">
-              <p>Não foi possível carregar o perfil.</p>
-              <button onClick={() => consulta.refetch()}>
-                Tentar novamente
-              </button>
-            </div>
+        {senador.paginaOficial && (
+          <a
+            href={senador.paginaOficial}
+            target="_blank"
+            rel="noreferrer"
+            className="sp-fonte-btn"
+          >
+            <Landmark size={15} /> Perfil oficial no Senado
+          </a>
+        )}
+      </div>
+
+      <section className="sp-hero">
+        <div className="sp-foto-wrap">
+          {semFoto ? (
+            <div className="sp-foto-fallback">{iniciais(senador.nome)}</div>
           ) : (
-            <>
-              <section className="legislativo-painel">
-                <div className="senador-cabecalho">
-                  <div className="senador-retrato">
-                    {p.UrlFotoParlamentar ? (
-                      <img src={p.UrlFotoParlamentar.replace(/^http:/, 'https:')}
-                        alt={p.NomeParlamentar || 'Senador'} />
-                    ) : <User size={48} />}
-                  </div>
-
-                  <div className="senador-identidade">
-                    <h2>{p.NomeParlamentar}</h2>
-                    <p>{p.NomeCompletoParlamentar}</p>
-
-                    <div className="legislativo-tags">
-                      <span>{p.SiglaPartidoParlamentar || 'Não informado'}</span>
-                      <span>{p.UfParlamentar || 'UF não informada'}</span>
-                      <span>Senado Federal</span>
-                    </div>
-
-                    <a href={oficial} target="_blank" rel="noreferrer">
-                      Perfil oficial <ArrowUpRight size={16} />
-                    </a>
-                  </div>
-                </div>
-
-                <div className="legislativo-informacoes">
-                  {informacoes.map(([titulo, valor]) => (
-                    <article key={titulo}>
-                      <small>{titulo}</small>
-                      <strong>{valor || 'Não informado'}</strong>
-                    </article>
-                  ))}
-                </div>
-              </section>
-
-              <section className="legislativo-painel">
-                <h2>Contato institucional</h2>
-
-                <div className="senador-contatos">
-                  <div>
-                    <Mail size={20} />
-                    <span>{p.EmailParlamentar || 'E-mail não informado'}</span>
-                  </div>
-
-                  <div>
-                    <Phone size={20} />
-                    <span>
-                      {telefones.map(t => t.NumeroTelefone).join(' / ') ||
-                        'Telefone não informado'}
-                    </span>
-                  </div>
-
-                  <div>
-                    <Landmark size={20} />
-                    <span>{dados?.EnderecoParlamentar || 'Gabinete não informado'}</span>
-                  </div>
-                </div>
-              </section>
-
-              <Secao titulo="Histórico de mandatos" consulta={mandatos}
-                renderizar={(m, i) => {
-                  const inicio = m.PrimeiraLegislaturaDoMandato
-                  const fim = m.SegundaLegislaturaDoMandato
-                  const exercicios = comoLista(m.Exercicios?.Exercicio)
-                  const suplentes = comoLista(m.Suplentes?.Suplente)
-
-                  return (
-                    <article key={`${m.CodigoMandato}-${i}`}>
-                      <div className="senador-historico-topo">
-                        <Landmark size={22} />
-                        <strong>{m.DescricaoParticipacao || 'Mandato'}</strong>
-                        <span>{m.UfParlamentar}</span>
-                      </div>
-
-                      <p>
-                        Período previsto: {formatarData(inicio?.DataInicio)}
-                        {' a '}
-                        {formatarData(fim?.DataFim || inicio?.DataFim)}
-                      </p>
-
-                      <small>
-                        Legislaturas: {[inicio?.NumeroLegislatura,
-                          fim?.NumeroLegislatura].filter(Boolean).join(' e ') ||
-                          'Não informadas'}
-                      </small>
-
-                      <h3>Períodos de exercício</h3>
-
-                      {exercicios.length ? exercicios.map((e, j) => (
-                        <div className="senador-registro" key={`${e.CodigoExercicio}-${j}`}>
-                          <strong>
-                            {formatarData(e.DataInicio)} — {
-                              e.DataFim ? formatarData(e.DataFim) : 'Sem término informado'
-                            }
-                          </strong>
-
-                          {e.DescricaoCausaAfastamento &&
-                            <small>{e.DescricaoCausaAfastamento}</small>}
-                        </div>
-                      )) : <small>Nenhum período disponibilizado.</small>}
-
-                      <h3>Suplentes registrados</h3>
-
-                      {suplentes.length ? suplentes.map((s, j) => (
-                        <div className="senador-registro" key={`${s.CodigoParlamentar}-${j}`}>
-                          {s.CodigoParlamentar ? (
-                            <Link to={`/senadores/${s.CodigoParlamentar}`}>
-                              {s.NomeParlamentar || 'Consultar perfil'}
-                            </Link>
-                          ) : <strong>{s.NomeParlamentar || 'Não informado'}</strong>}
-                          <small>{s.DescricaoParticipacao}</small>
-                        </div>
-                      )) : <small>Nenhum suplente disponibilizado.</small>}
-                    </article>
-                  )
-                }}
-              />
-
-              <Secao titulo="Histórico de filiações partidárias" consulta={filiacoes}
-                renderizar={(f, i) => (
-                  <article key={`${f.Partido?.SiglaPartido}-${f.DataFiliacao}-${i}`}>
-                    <div className="senador-historico-topo">
-                      <Flag size={22} />
-                      <strong>{f.Partido?.SiglaPartido || 'Não informado'}</strong>
-                    </div>
-
-                    <p>{f.Partido?.NomePartido || 'Nome não disponibilizado'}</p>
-
-                    <small>
-                      {formatarData(f.DataFiliacao)} — {
-                        f.DataDesfiliacao
-                          ? formatarData(f.DataDesfiliacao)
-                          : 'Sem término informado'
-                      }
-                    </small>
-                  </article>
-                )}
-              />
-
-                <AtividadeSenador key={id} id={id} />
-                
-              <footer className="legislativo-nota">
-                <p>
-                  Os períodos previstos dos mandatos não equivalem
-                  necessariamente aos períodos efetivos de exercício.
-                </p>
-                <p>
-                  A ausência de uma data de término não comprova,
-                  isoladamente, que o mandato ou a filiação esteja vigente.
-                </p>
-
-                <a href={oficial} target="_blank" rel="noreferrer">
-                  Fonte: Senado Federal
-                </a>
-
-                <a href={`https://legis.senado.leg.br/dadosabertos/senador/${id}/mandatos.json`}
-                  target="_blank" rel="noreferrer">
-                  Dados oficiais dos mandatos
-                </a>
-
-                <a href={`https://legis.senado.leg.br/dadosabertos/senador/${id}/filiacoes.json`}
-                  target="_blank" rel="noreferrer">
-                  Dados oficiais das filiações
-                </a>
-              </footer>
-            </>
+            <img
+              src={senador.foto}
+              alt={senador.nome}
+              onError={() => setFotoErro(true)}
+            />
           )}
-      </main>
-    </>
+        </div>
+
+        <div className="sp-hero-info">
+          <span className="sp-eyebrow">Senador da República</span>
+          <h1>{senador.nome}</h1>
+          <p className="sp-nome-completo">{senador.nomeCompleto}</p>
+
+          <div className="sp-chips">
+            <span className="sp-chip sp-chip-partido">{senador.partido}</span>
+            <span className="sp-chip sp-chip-uf">{senador.uf}</span>
+            {mandatoAtual && (
+              <span className="sp-chip sp-chip-status">
+                <UserCheck size={13} /> {mandatoAtual.participacao}
+              </span>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="sp-grid-info">
+        <article className="sp-info-card">
+          <div className="sp-info-icone"><Calendar size={18} /></div>
+          <span>Nascimento</span>
+          <strong>{senador.nascimento || 'Não informado'}</strong>
+        </article>
+
+        <article className="sp-info-card">
+          <div className="sp-info-icone"><MapPin size={18} /></div>
+          <span>Naturalidade</span>
+          <strong>{senador.naturalidade}</strong>
+        </article>
+
+        <article className="sp-info-card">
+          <div className="sp-info-icone"><Building2 size={18} /></div>
+          <span>Casa legislativa</span>
+          <strong>{senador.casaLegislativa}</strong>
+        </article>
+      </section>
+
+      <section className="sp-section">
+        <div className="sp-section-topo">
+          <h2><Mail size={18} /> Contato institucional</h2>
+        </div>
+
+        <div className="sp-contato-grid">
+          <div className="sp-contato-item">
+            <span className="sp-contato-label"><Mail size={15} /> E-mail</span>
+            <strong>
+              {senador.email ? (
+                <a href={`mailto:${senador.email}`}>{senador.email}</a>
+              ) : 'Não informado'}
+            </strong>
+          </div>
+
+          <div className="sp-contato-item">
+            <span className="sp-contato-label"><Phone size={15} /> Telefone</span>
+            <strong>{senador.telefone || 'Não informado'}</strong>
+          </div>
+
+          <div className="sp-contato-item sp-contato-largo">
+            <span className="sp-contato-label"><MapPin size={15} /> Endereço</span>
+            <strong>{senador.endereco || 'Não informado'}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section className="sp-section">
+        <div className="sp-section-topo">
+          <h2><FileText size={18} /> Histórico de mandatos</h2>
+          <span className="sp-section-sub">
+            {senador.mandatos.length} mandato(s) registrado(s)
+          </span>
+        </div>
+
+        {senador.mandatos.length === 0 ? (
+          <div className="sp-vazio">
+            <AlertTriangle size={18} />
+            <p>Nenhum mandato registrado para este senador.</p>
+          </div>
+        ) : (
+          <div className="sp-mandatos-lista">
+            {senador.mandatos.map((m, idx) => (
+              <article key={idx} className="sp-mandato-card">
+                <header className="sp-mandato-header">
+                  <div className="sp-mandato-titulo">
+                    <span className="sp-mandato-cargo">
+                      <Landmark size={16} /> {m.participacao}
+                    </span>
+                    <span className="sp-mandato-uf">{m.uf}</span>
+                  </div>
+                </header>
+
+                <div className="sp-mandato-grid">
+                  <div>
+                    <span className="sp-dado-label">Período previsto</span>
+                    <strong>{m.periodoPrevisto}</strong>
+                  </div>
+                  <div>
+                    <span className="sp-dado-label">Legislaturas</span>
+                    <strong>{m.legislaturas}</strong>
+                  </div>
+                  <div>
+                    <span className="sp-dado-label">
+                      <Clock size={13} /> Período de exercício
+                    </span>
+                    <strong>{m.periodosExercicio.join(' • ')}</strong>
+                  </div>
+                </div>
+
+                {m.suplentes.length > 0 && (
+                  <div className="sp-suplentes">
+                    <span className="sp-suplentes-titulo">
+                      <Users size={15} /> Suplentes registrados
+                    </span>
+                    <div className="sp-suplentes-grid">
+                      {m.suplentes.map((s, i) => (
+                        <div key={i} className="sp-suplente-item">
+                          <strong>{s.nome}</strong>
+                          <span>{s.cargo}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <p className="sp-rodape-fonte">
+        <Landmark size={14} /> Fonte: Dados Abertos do Senado Federal
+      </p>
+    </main>
   )
 }

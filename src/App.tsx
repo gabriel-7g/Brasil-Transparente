@@ -22,6 +22,7 @@ import GlossarioPage from './pages/GlossarioPage'
 import SobrePage from './pages/SobrePage'
 import { routes } from './routes'
 import './App.css'
+import './styles/LegacyDark.css'
 
 const paginas: Record<string, ReactNode> = {
   '/': <InicioPage />,

@@ -1,84 +1,546 @@
-
-.senadores-filtros {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.sen-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+  color: var(--text-primary);
 }
 
-.senadores-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
-}
-
-.senadores-card {
+.sen-header {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 24px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-white);
-  text-align: center;
-  transition: border-color 0.2s;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
 }
 
-.senadores-card:hover {
-  border-color: var(--color-primary);
+.sen-header h1 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0 0 4px;
 }
 
-.senadores-foto {
-  display: grid;
-  place-items: center;
-  width: 100px;
-  height: 125px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: var(--color-background);
-  color: var(--color-muted);
+.sen-header p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.96rem;
 }
 
-.senadores-foto img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.senadores-card h2 {
-  font-size: 17px;
-  color: var(--color-dark);
-}
-
-.senadores-card small {
-  color: var(--color-muted);
-  font-size: 12px;
-}
-
-.senadores-card > a {
+.sen-fonte-btn {
   display: inline-flex;
   align-items: center;
+  gap: 7px;
+  background: var(--brand-soft);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: var(--brand-400) !important;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.sen-loading {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  color: var(--color-primary);
-  font-size: 14px;
+  color: var(--text-secondary);
   font-weight: 600;
 }
 
-.senadores-card > a:first-of-type {
-  margin-top: auto;
-  padding-top: 12px;
+.sen-aviso-erro,
+.sen-vazio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  margin-bottom: 18px;
 }
 
-.senadores-card a:hover {
-  text-decoration: underline;
+.sen-aviso-erro button {
+  margin-left: auto;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-@media (max-width: 1200px) {
-  .senadores-filtros {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* KPIs */
+.sen-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 26px;
 }
 
+.sen-kpi {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sen-kpi-icone {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand-400);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.sen-kpi span {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.sen-kpi strong {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Composição partidária */
+.sen-bloco {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 22px;
+}
+
+.sen-bloco-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.sen-bloco-topo h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.sen-bloco-sub {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.sen-composicao-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px 20px;
+}
+
+.sen-composicao-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sen-composicao-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sen-composicao-linha strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.sen-composicao-linha span {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.sen-barra {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.sen-barra-preenchida {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-500), var(--brand-400));
+}
+
+/* Filtros */
+.sen-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.sen-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 170px;
+  min-width: 0;
+}
+
+.sen-campo span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.sen-campo select,
+.sen-input-wrap {
+  min-height: 42px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-medium);
+  border-radius: 10px;
+  color: var(--text-primary);
+}
+
+.sen-campo select {
+  padding: 0 12px;
+  width: 100%;
+  font-size: 0.92rem;
+}
+
+.sen-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  color: var(--text-muted);
+}
+
+.sen-input-wrap input {
+  background: transparent !important;
+  border: none !important;
+  padding: 8px 4px !important;
+  width: 100%;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  min-height: 38px;
+}
+
+.sen-btn-limpar {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.86rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sen-btn-limpar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sen-resultado-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  margin-bottom: 14px;
+}
+
+.sen-info-dica {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+/* Grid e cards */
+.sen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.sen-card {
+  background: linear-gradient(180deg, var(--bg-surface), var(--bg-inset));
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 18px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  transition: transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-base), box-shadow var(--dur-base);
+}
+
+.sen-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow: var(--shadow-md);
+}
+
+.sen-foto-wrap {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+  background: var(--bg-elevated);
+  flex-shrink: 0;
+}
+
+.sen-foto-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sen-foto-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--brand-400);
+  background: radial-gradient(circle at 30% 30%, rgba(16, 185, 129, 0.25), var(--bg-elevated));
+}
+
+.sen-nome {
+  margin: 2px 0 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.sen-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sen-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.sen-chip-partido {
+  background: var(--brand-soft);
+  color: var(--brand-400);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.sen-chip-uf {
+  background: var(--accent-soft);
+  color: var(--accent-400);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-family: var(--font-mono);
+}
+
+.sen-mandato {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sen-posicoes {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.sen-posicao-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+}
+
+.sen-posicao-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sen-posicao-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.sen-posicao-pill.esquerda {
+  background: var(--danger-bg);
+  color: #fda4af;
+  border-color: var(--danger-border);
+}
+
+.sen-posicao-pill.centro {
+  background: var(--warning-bg);
+  color: #fcd34d;
+  border-color: var(--warning-border);
+}
+
+.sen-posicao-pill.direita {
+  background: var(--info-bg);
+  color: #93c5fd;
+  border-color: var(--info-border);
+}
+
+.sen-posicao-pill.nao-classificado {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border-color: var(--border-medium);
+}
+
+.sen-card-acoes {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sen-btn-detalhes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--brand-500);
+  color: var(--text-inverse) !important;
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-decoration: none;
+  transition: background var(--dur-fast);
+}
+
+.sen-btn-detalhes:hover {
+  background: var(--brand-400);
+}
+
+.sen-btn-oficial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary) !important;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.sen-btn-oficial:hover {
+  color: var(--text-primary) !important;
+  border-color: var(--border-medium);
+}
+
+.sen-btn-oficial.desativado {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Responsivo */
 @media (max-width: 768px) {
-  .senadores-filtros {
+  .sen-page {
+    padding: 18px 14px 48px;
+  }
+
+  .sen-filtros {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .sen-campo {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .sen-btn-limpar {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sen-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+
+  .sen-card {
+    padding: 14px 10px 12px;
+  }
+
+  .sen-foto-wrap {
+    width: 68px;
+    height: 68px;
+  }
+
+  .sen-kpis {
     grid-template-columns: 1fr;
   }
 }

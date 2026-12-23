@@ -1,21 +1,24 @@
 .despesas-section {
   margin-top: 24px;
+  color: var(--text-primary);
 }
 
 .despesas-section h2 {
   margin: 0 0 4px;
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
 }
 
 .despesas-section > p {
-  margin: 0 0 16px;
-  color: #475569;
+  margin: 0 0 18px;
+  color: var(--text-secondary);
 }
 
 .despesas-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .despesas-filters label {
@@ -23,142 +26,142 @@
   flex-direction: column;
   gap: 6px;
   font-weight: 600;
-  color: #334155;
+  color: var(--text-secondary);
   min-width: 160px;
+  font-size: 0.9rem;
 }
 
 .despesas-filters select {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  font-size: 0.95rem;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.94rem;
 }
 
 .despesas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .despesa-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 16px;
-  color: #0f172a;
+  gap: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.despesa-card svg {
+  color: var(--brand-400);
 }
 
 .despesa-card span {
-  font-size: 0.85rem;
-  color: #475569;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
 }
 
 .despesa-card strong {
-  font-size: 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .despesa-card-detalhe {
-  color: #475569;
-  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
   margin-top: 4px;
 }
 
 .despesas-aviso-negativo {
-  background: #fff7ed;
-  border: 1px solid #fdba74;
-  color: #9a3412;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   margin-bottom: 20px;
   font-size: 0.9rem;
+  line-height: 1.5;
 }
 
-.despesas-grafico {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 16px;
+.despesas-grafico,
+.grafico-categorias,
+.despesas-historico {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
   margin-bottom: 20px;
 }
 
 .despesas-grafico h3,
-.grafico-categorias h3 {
+.grafico-categorias h3,
+.despesas-historico h3 {
   margin: 0 0 4px;
-  font-size: 1.1rem;
+  font-size: 1.12rem;
+  color: var(--text-primary);
 }
 
 .despesas-grafico > p,
-.grafico-categorias > p {
+.grafico-categorias > p,
+.despesas-historico > p {
   margin: 0 0 14px;
-  color: #64748b;
+  color: var(--text-secondary);
   font-size: 0.88rem;
 }
 
-.grafico-categorias {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 20px;
-}
-
 .grafico-categorias-nota {
-  font-size: 0.85rem;
-  color: #64748b;
+  font-size: 0.84rem;
+  color: var(--text-muted);
   margin-top: 8px;
-}
-
-.despesas-historico {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 16px;
-}
-
-.despesas-historico h3 {
-  margin: 0 0 4px;
-}
-
-.despesas-historico > p {
-  margin: 0 0 12px;
-  color: #64748b;
-  font-size: 0.9rem;
 }
 
 .despesas-table-wrapper {
   overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
 }
 
 .despesas-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
 }
 
 .despesas-table th,
 .despesas-table td {
   text-align: left;
-  padding: 10px 8px;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .despesas-table th {
-  color: #475569;
-  font-size: 0.8rem;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 0.76rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
+  position: sticky;
+  top: 0;
+}
+
+.despesas-table tbody tr:hover {
+  background: rgba(148, 163, 184, 0.06);
 }
 
 .despesas-table a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #059669;
+  color: var(--brand-400);
   font-weight: 600;
   text-decoration: none;
 }
@@ -168,6 +171,6 @@
 }
 
 .despesa-valor-negativo {
-  color: #c2410c;
-  font-weight: 600;
+  color: var(--danger);
+  font-weight: 700;
 }

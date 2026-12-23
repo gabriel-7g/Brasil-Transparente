@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Search, AlertTriangle, RefreshCw,
-  ChevronDown, ChevronUp, CheckCircle2, XCircle
+  ChevronDown, ChevronUp, CheckCircle2, XCircle,
+  Landmark, Users, Info
 } from 'lucide-react'
 import '../styles/Bolso.css'
 
@@ -37,6 +38,20 @@ type VotoParlamentar = {
   voto: string
 }
 
+type Orientacao = {
+  partido: string
+  orientacao: string
+}
+
+type DetalheVotacao = {
+  votos: VotoParlamentar[]
+  orientacoes: Orientacao[]
+}
+
+const CACHE_TTL_MS = 10 * 60 * 1000
+const cacheVotacoes = new Map<number, { ts: number; dados: Votacao[] }>()
+const cacheDetalhes = new Map<string, { ts: number; dados: DetalheVotacao }>()
+
 function normalizar(texto: string) {
   return (texto || '')
     .toLowerCase()
@@ -49,7 +64,6 @@ function ehDoBolso(v: Votacao) {
   return PALAVRAS_BOLSO.some(p => texto.includes(normalizar(p)))
 }
 
-// Gera blocos trimestrais para respeitar o limite de 3 meses da API
 function gerarTrimestres(ano: number) {
   return [
     { inicio: `${ano}-01-01`, fim: `${ano}-03-31` },
@@ -59,72 +73,133 @@ function gerarTrimestres(ano: number) {
   ]
 }
 
-async function buscarVotacoesCamara(ano: number): Promise<Votacao[]> {
-  const trimestres = gerarTrimestres(ano)
-  const todas: Votacao[] = []
+function explicarOrientacao(o: string) {
+  const n = normalizar(o)
+  if (n.includes('sim')) return 'A favor (Sim)'
+  if (n.includes('nao')) return 'Contra (Não)'
+  if (n.includes('liber')) return 'Liberado (cada um vota como quiser)'
+  if (n.includes('obstru')) return 'Obstrução (tentar travar a votação)'
+  return o
+}
 
-  for (const { inicio, fim } of trimestres) {
-    const res = await fetch(
-      `${API_CAMARA}/votacoes?dataInicio=${inicio}&dataFim=${fim}&itens=100&pagina=1`
-    )
-    if (!res.ok) continue
-    const json = await res.json()
-    const dados = json.dados || []
-    dados.forEach((v: any) => {
-      todas.push({
-        id: String(v.id),
-        data: v.dataHoraRegistro || v.data || '',
-        descricao: v.descricao || `Votação ${v.id}`,
-        objeto: v.proposicaoObjeto || '',
-        fonte: 'Câmara'
-      })
+async function buscarVotacoesCamara(ano: number): Promise<Votacao[]> {
+  const cache = cacheVotacoes.get(ano)
+  if (cache && Date.now() - cache.ts < CACHE_TTL_MS) return cache.dados
+
+  const trimestres = gerarTrimestres(ano)
+  const listas = await Promise.all(
+    trimestres.map(async ({ inicio, fim }) => {
+      try {
+        const res = await fetch(
+          `${API_CAMARA}/votacoes?dataInicio=${inicio}&dataFim=${fim}&itens=100&pagina=1`
+        )
+        if (!res.ok) return [] as Votacao[]
+        const json = await res.json()
+        return (json.dados || []).map((v: any) => ({
+          id: String(v.id),
+          data: v.dataHoraRegistro || v.data || '',
+          descricao: v.descricao || `Votação ${v.id}`,
+          objeto: v.proposicaoObjeto || '',
+          fonte: 'Câmara' as const
+        }))
+      } catch {
+        return [] as Votacao[]
+      }
     })
-  }
+  )
+
+  const todas = listas.flat()
+  cacheVotacoes.set(ano, { ts: Date.now(), dados: todas })
   return todas
 }
 
-async function buscarVotosCamara(votacaoId: string): Promise<VotoParlamentar[]> {
-  const res = await fetch(`${API_CAMARA}/votacoes/${votacaoId}/votos`)
-  if (!res.ok) return []
-  const json = await res.json()
-  return (json.dados || []).map((v: any) => ({
-    nome: v.deputado_?.nome || 'Não informado',
-    partido: v.deputado_?.siglaPartido || '-',
-    uf: v.deputado_?.siglaUf || '-',
-    voto: v.voto || 'Não informado'
-  }))
-}
-
 async function buscarVotacoesSenado(ano: number): Promise<Votacao[]> {
-  const res = await fetch(
-    `${API_SENADO}/votacao?dataInicio=${ano}-01-01&dataFim=${ano}-12-31`,
-    { headers: { Accept: 'application/json' } }
-  )
-  if (!res.ok) return []
-  const json = await res.json()
-  const lista = json.Votacoes?.Votacao || json.votacoes || json.dados || []
-  return (Array.isArray(lista) ? lista : []).map((v: any) => ({
-    id: String(v.codigoSessao || v.CodigoSessao || v.id),
-    data: v.dataSessao || v.DataSessao || v.data || '',
-    descricao: v.descricaoVotacao || v.DescricaoVotacao || `Votação ${v.codigoSessao}`,
-    objeto: v.materia || v.Materia || '',
-    fonte: 'Senado'
-  }))
+  try {
+    const res = await fetch(
+      `${API_SENADO}/votacao?dataInicio=${ano}-01-01&dataFim=${ano}-12-31`,
+      { headers: { Accept: 'application/json' } }
+    )
+    if (!res.ok) return []
+    const json = await res.json()
+    const lista = json.Votacoes?.Votacao || json.votacoes || json.dados || []
+    return (Array.isArray(lista) ? lista : []).map((v: any) => ({
+      id: String(v.codigoSessao || v.CodigoSessao || v.id),
+      data: v.dataSessao || v.DataSessao || v.data || '',
+      descricao: v.descricaoVotacao || v.DescricaoVotacao || `Votação ${v.codigoSessao}`,
+      objeto: v.materia || v.Materia || '',
+      fonte: 'Senado' as const
+    }))
+  } catch {
+    return []
+  }
 }
 
-async function buscarVotosSenado(codigo: string): Promise<VotoParlamentar[]> {
-  const res = await fetch(`${API_SENADO}/votacao/${codigo}`, {
-    headers: { Accept: 'application/json' }
-  })
-  if (!res.ok) return []
-  const json = await res.json()
-  const lista = json.Votos?.Voto || json.votos || json.dados || []
-  return (Array.isArray(lista) ? lista : []).map((v: any) => ({
-    nome: v.nomeParlamentar || v.NomeParlamentar || v.nome || 'Não informado',
-    partido: v.partido || v.Partido || '-',
-    uf: v.uf || v.UF || '-',
-    voto: v.voto || v.Voto || 'Não informado'
-  }))
+async function buscarDetalhesCamara(votacaoId: string): Promise<DetalheVotacao> {
+  const chave = `Camara-${votacaoId}`
+  const cache = cacheDetalhes.get(chave)
+  if (cache && Date.now() - cache.ts < CACHE_TTL_MS) return cache.dados
+
+  const [resVotos, resOrient] = await Promise.all([
+    fetch(`${API_CAMARA}/votacoes/${votacaoId}/votos`).catch(() => null),
+    fetch(`${API_CAMARA}/votacoes/${votacaoId}/orientacoes`).catch(() => null)
+  ])
+
+  const votos: VotoParlamentar[] = []
+  if (resVotos && resVotos.ok) {
+    const json = await resVotos.json().catch(() => ({}))
+    ;(json.dados || []).forEach((v: any) => {
+      votos.push({
+        nome: v.deputado_?.nome || 'Não informado',
+        partido: v.deputado_?.siglaPartido || '-',
+        uf: v.deputado_?.siglaUf || '-',
+        voto: v.voto || 'Não informado'
+      })
+    })
+  }
+
+  const orientacoes: Orientacao[] = []
+  if (resOrient && resOrient.ok) {
+    const json = await resOrient.json().catch(() => ({}))
+    ;(json.dados || []).forEach((o: any) => {
+      const partido = o.siglaPartido || o.siglaBancada || 'Bancada'
+      if (o.orientacao) {
+        orientacoes.push({
+          partido,
+          orientacao: explicarOrientacao(String(o.orientacao))
+        })
+      }
+    })
+  }
+
+  const dados = { votos, orientacoes }
+  cacheDetalhes.set(chave, { ts: Date.now(), dados })
+  return dados
+}
+
+async function buscarDetalhesSenado(codigo: string): Promise<DetalheVotacao> {
+  const chave = `Senado-${codigo}`
+  const cache = cacheDetalhes.get(chave)
+  if (cache && Date.now() - cache.ts < CACHE_TTL_MS) return cache.dados
+
+  try {
+    const res = await fetch(`${API_SENADO}/votacao/${codigo}`, {
+      headers: { Accept: 'application/json' }
+    })
+    if (!res.ok) return { votos: [], orientacoes: [] }
+    const json = await res.json()
+    const lista = json.Votos?.Voto || json.votos || json.dados || []
+    const votos: VotoParlamentar[] = (Array.isArray(lista) ? lista : []).map((v: any) => ({
+      nome: v.nomeParlamentar || v.NomeParlamentar || v.nome || 'Não informado',
+      partido: v.partido || v.Partido || '-',
+      uf: v.uf || v.UF || '-',
+      voto: v.voto || v.Voto || 'Não informado'
+    }))
+    const dados = { votos, orientacoes: [] }
+    cacheDetalhes.set(chave, { ts: Date.now(), dados })
+    return dados
+  } catch {
+    return { votos: [], orientacoes: [] }
+  }
 }
 
 export default function BolsoPage() {
@@ -136,8 +211,8 @@ export default function BolsoPage() {
   const [erro, setErro] = useState('')
   const [mostrarTodas, setMostrarTodas] = useState(false)
   const [abertaChave, setAbertaChave] = useState<string | null>(null)
-  const [votos, setVotos] = useState<VotoParlamentar[]>([])
-  const [carregandoVotos, setCarregandoVotos] = useState(false)
+  const [detalhe, setDetalhe] = useState<DetalheVotacao | null>(null)
+  const [carregandoDetalhe, setCarregandoDetalhe] = useState(false)
   const [busca, setBusca] = useState('')
 
   useEffect(() => {
@@ -147,22 +222,22 @@ export default function BolsoPage() {
       setErro('')
       setVotacoes([])
       setAbertaChave(null)
-      setVotos([])
+      setDetalhe(null)
       setAvisoAno('')
       setMostrarTodas(false)
 
       try {
         const [camara, senado] = await Promise.all([
-          buscarVotacoesCamara(ano).catch(() => []),
-          buscarVotacoesSenado(ano).catch(() => [])
+          buscarVotacoesCamara(ano),
+          buscarVotacoesSenado(ano)
         ])
         let todas = [...camara, ...senado]
 
         if (todas.length === 0 && ano >= 2026) {
           const anoFallback = ano - 1
           const [camaraF, senadoF] = await Promise.all([
-            buscarVotacoesCamara(anoFallback).catch(() => []),
-            buscarVotacoesSenado(anoFallback).catch(() => [])
+            buscarVotacoesCamara(anoFallback),
+            buscarVotacoesSenado(anoFallback)
           ])
           todas = [...camaraF, ...senadoF]
           if (ativo) {
@@ -181,7 +256,7 @@ export default function BolsoPage() {
           if (todas.length > 0 && !temDoBolso) {
             setMostrarTodas(true)
             setAvisoAno(prev =>
-              prev || `Nenhuma votação de ${anoUsado} bateu com palavras-chave do bolso; exibindo todas as votações do período.`
+              prev || `Nenhuma votação de ${anoUsado} bateu com as palavras do bolso; exibindo todas as votações do ano.`
             )
           }
         }
@@ -206,23 +281,26 @@ export default function BolsoPage() {
     const chave = `${v.fonte}-${v.id}`
     if (abertaChave === chave) {
       setAbertaChave(null)
-      setVotos([])
+      setDetalhe(null)
       return
     }
     setAbertaChave(chave)
-    setVotos([])
-    setCarregandoVotos(true)
+    setDetalhe(null)
+    setCarregandoDetalhe(true)
     try {
-      const lista = v.fonte === 'Câmara'
-        ? await buscarVotosCamara(v.id)
-        : await buscarVotosSenado(v.id)
-      setVotos(lista)
+      const dados = v.fonte === 'Câmara'
+        ? await buscarDetalhesCamara(v.id)
+        : await buscarDetalhesSenado(v.id)
+      setDetalhe(dados)
     } catch {
-      setVotos([])
+      setDetalhe({ votos: [], orientacoes: [] })
     } finally {
-      setCarregandoVotos(false)
+      setCarregandoDetalhe(false)
     }
   }
+
+  const votos = detalhe?.votos || []
+  const orientacoes = detalhe?.orientacoes || []
 
   const sim = votos.filter(v => normalizar(v.voto) === 'sim').length
   const nao = votos.filter(v => normalizar(v.voto) === 'nao').length
@@ -233,9 +311,9 @@ export default function BolsoPage() {
       <header className="bolso-header">
         <h1>Decisões que mexem no seu bolso</h1>
         <p>
-          Aqui estão votações de deputados e senadores sobre impostos, combustíveis,
-          energia, tarifas e orçamento. Clique em uma votação para ver quem votou
-          a favor e quem votou contra.
+          Votações de deputados e senadores sobre impostos, combustíveis, energia,
+          tarifas e orçamento. Clique em uma votação para ver quem votou a favor,
+          quem votou contra e como cada partido orientou.
         </p>
       </header>
 
@@ -265,6 +343,14 @@ export default function BolsoPage() {
           />
           <span>Mostrar todas as votações do ano</span>
         </label>
+      </div>
+
+      <div className="bolso-explicacao">
+        <Info size={16} />
+        <span>
+          <strong>Como ler:</strong> algumas votações são <strong>nominais</strong> (mostram o voto de cada deputado);
+          outras são <strong>simbólicas</strong> (só o resultado geral e a orientação dos partidos são registrados).
+        </span>
       </div>
 
       {avisoAno && !carregando && !erro && (
@@ -320,51 +406,85 @@ export default function BolsoPage() {
 
               {aberta && (
                 <div className="bolso-detalhe">
-                  {carregandoVotos ? (
+                  {carregandoDetalhe ? (
                     <p className="bolso-loading">
-                      <RefreshCw size={16} /> Carregando votos...
+                      <RefreshCw size={16} /> Carregando votos e orientações...
                     </p>
-                  ) : votos.length === 0 ? (
-                    <p>Não foi possível carregar os votos desta votação.</p>
+                  ) : votos.length === 0 && orientacoes.length === 0 ? (
+                    <div className="bolso-aviso-info">
+                      <AlertTriangle size={18} />
+                      <span>
+                        Esta votação foi <strong>simbólica</strong> (sem registro individual de quem votou)
+                        ou a API ainda não disponibilizou os dados.
+                      </span>
+                    </div>
                   ) : (
                     <>
-                      <div className="bolso-placar">
-                        <span className="bolso-placar-sim">
-                          <CheckCircle2 size={16} /> Sim: {sim}
-                        </span>
-                        <span className="bolso-placar-nao">
-                          <XCircle size={16} /> Não: {nao}
-                        </span>
-                        <span>Outros: {outros}</span>
-                        <span>Total: {votos.length}</span>
-                      </div>
+                      {votos.length > 0 ? (
+                        <>
+                          <div className="bolso-placar">
+                            <span className="bolso-placar-sim">
+                              <CheckCircle2 size={16} /> Votaram Sim: {sim}
+                            </span>
+                            <span className="bolso-placar-nao">
+                              <XCircle size={16} /> Votaram Não: {nao}
+                            </span>
+                            <span>Outros: {outros}</span>
+                            <span>Total de votos: {votos.length}</span>
+                          </div>
 
-                      <div className="bolso-tabela-wrap">
-                        <table className="bolso-tabela">
-                          <thead>
-                            <tr>
-                              <th>Parlamentar</th>
-                              <th>Partido</th>
-                              <th>UF</th>
-                              <th>Voto</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {votos.map((p, i) => (
-                              <tr key={`${p.nome}-${i}`}>
-                                <td>{p.nome}</td>
-                                <td>{p.partido}</td>
-                                <td>{p.uf}</td>
-                                <td>
-                                  <span className={`bolso-voto voto-${normalizar(p.voto).replace(/\s+/g, '-')}`}>
-                                    {p.voto}
-                                  </span>
-                                </td>
-                              </tr>
+                          <div className="bolso-tabela-wrap">
+                            <table className="bolso-tabela">
+                              <thead>
+                                <tr>
+                                  <th>Deputado / Senador</th>
+                                  <th>Partido</th>
+                                  <th>UF</th>
+                                  <th>Como votou</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {votos.map((p, i) => (
+                                  <tr key={`${p.nome}-${i}`}>
+                                    <td><strong>{p.nome}</strong></td>
+                                    <td>{p.partido}</td>
+                                    <td>{p.uf}</td>
+                                    <td>
+                                      <span className={`bolso-voto voto-${normalizar(p.voto).replace(/\s+/g, '-')}`}>
+                                        {p.voto}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="bolso-aviso-info">
+                          <AlertTriangle size={18} />
+                          <span>
+                            Esta votação foi <strong>simbólica</strong>: não há voto individual registrado.
+                            Veja abaixo como os partidos orientaram.
+                          </span>
+                        </div>
+                      )}
+
+                      {orientacoes.length > 0 && (
+                        <div className="bolso-orientacoes">
+                          <h4><Landmark size={16} /> Como os partidos orientaram o voto</h4>
+                          <div className="bolso-orientacoes-grid">
+                            {orientacoes.map((o, i) => (
+                              <div key={`${o.partido}-${i}`} className="bolso-orientacao-item">
+                                <span className="bolso-orientacao-partido">
+                                  <Users size={14} /> {o.partido}
+                                </span>
+                                <span className="bolso-orientacao-texto">{o.orientacao}</span>
+                              </div>
                             ))}
-                          </tbody>
-                        </table>
-                      </div>
+                          </div>
+                        </div>
+                      )}
                     </>
                   )}
                 </div>

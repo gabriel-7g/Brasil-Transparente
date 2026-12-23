@@ -7,8 +7,8 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <Landmark size={24} />
-        <div>
+        <Landmark size={24} className="sidebar-brand-icon" />
+        <div className="sidebar-brand-text">
           <strong>Brasil</strong>
           <span>Transparente</span>
         </div>
@@ -22,7 +22,7 @@ export default function Sidebar() {
               <NavLink
                 key={path}
                 to={path}
-                end={path === '/'}
+                end
                 className={({ isActive }: { isActive: boolean }) =>
                   `sidebar-link${isActive ? ' active' : ''}`
                 }
