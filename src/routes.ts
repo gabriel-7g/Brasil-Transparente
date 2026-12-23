@@ -1,7 +1,7 @@
-
 import {
   LayoutDashboard, Scale, FileText, Vote, Users, Landmark,
-  ChartPie, Wallet, ChartNoAxesColumn, Flag, BookOpen, Info
+  ChartPie, Wallet, ChartNoAxesColumn, Flag, BookOpen, Info,
+  Receipt
 } from 'lucide-react'
 
 export const routeGroups = [
@@ -19,6 +19,7 @@ export const routeGroups = [
     routes: [
       { path: '/parlamentares', title: 'Deputados federais', icon: Users },
       { path: '/senadores', title: 'Senadores', icon: Landmark },
+      { path: '/bolso', title: 'Mexe no bolso', icon: Receipt },
       { path: '/despesas/visao-geral', title: 'Painel de despesas', icon: ChartPie },
       { path: '/despesas', title: 'Despesas públicas', icon: Wallet },
       { path: '/comparador', title: 'Comparador', icon: ChartNoAxesColumn },

@@ -1,351 +1,707 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  Trophy, ArrowLeftRight, Search, Info,
+  AlertTriangle, RefreshCw, Check, User
+} from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, Legend,
-  CartesianGrid, ResponsiveContainer, ReferenceLine
+  CartesianGrid, ResponsiveContainer
 } from 'recharts'
-import Header from '../components/Header/Header'
-import { useDeputados } from '../hooks/useDeputados'
-import { useDespesas } from '../hooks/useDespesas'
-import type { Deputado } from '../types/deputado'
-import type { Despesa } from '../types/despesa'
-import SeletorDeputado from '../components/SeletorDeputado/SeletorDeputado'
 import '../styles/Comparador.css'
 
-const moeda = new Intl.NumberFormat('pt-BR', {
-  style: 'currency', currency: 'BRL'
-})
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const ANO_MAX = Math.max(2026, new Date().getFullYear())
+const anos = Array.from({ length: ANO_MAX - 2008 + 1 }, (_, i) => ANO_MAX - i)
+const mesesAbrev = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
 
-const anoAtual = new Date().getFullYear()
-const anos = Array.from({ length: anoAtual - 2007 }, (_, i) => anoAtual - i)
+type Deputado = {
+  id: number
+  nome: string
+  siglaPartido?: string
+  siglaUf?: string
+  atual?: boolean
+}
 
-const legislaturas = Array.from({ length: 7 }, (_, i) => ({
-  id: 57 - i,
-  inicio: 2023 - i * 4,
-  fim: 2027 - i * 4
-}))
+type Despesa = {
+  valorLiquido: number
+  tipoDespesa?: string
+  mes?: number
+}
 
-const meses = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril',
-  'Maio', 'Junho', 'Julho', 'Agosto',
-  'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-]
+async function buscarPaginasDeputados(params: string, limitePaginas = 30): Promise<Deputado[]> {
+  const primeira = await fetch(`/api-camara/deputados?${params}&itens=100&pagina=1`)
+  if (!primeira.ok) return []
+  const json = await primeira.json()
+  let todos: Deputado[] = json.dados || []
 
-const somar = (despesas: Despesa[]) =>
-  despesas.reduce((total, d) => total + d.valorLiquido, 0)
+  const linkLast = (json.links || []).find((l: any) => l.rel === 'last')?.href
+  const totalPaginas = linkLast
+    ? Math.min(limitePaginas, Number(new URL(linkLast, window.location.origin).searchParams.get('pagina')))
+    : 1
 
-function agruparDeputados(dados: Deputado[]) {
-  const grupos = new Map<number, {
-    deputado: Deputado
-    vinculos: Set<string>
-  }>()
-
-  for (const d of dados) {
-    const grupo = grupos.get(d.id) ?? {
-      deputado: d,
-      vinculos: new Set<string>()
+  if (totalPaginas > 1) {
+    const paginas = Array.from({ length: totalPaginas - 1 }, (_, i) => i + 2)
+    for (let i = 0; i < paginas.length; i += 8) {
+      const bloco = paginas.slice(i, i + 8)
+      const respostas = await Promise.all(
+        bloco.map(p =>
+          fetch(`/api-camara/deputados?${params}&itens=100&pagina=${p}`)
+            .then(r => (r.ok ? r.json() : { dados: [] }))
+            .then(j => j.dados || [])
+        )
+      )
+      respostas.forEach(lista => todos.push(...lista))
     }
-
-    if (grupo.deputado.nome === 'Nome não informado' && d.nome)
-      grupo.deputado = d
-
-    grupo.vinculos.add(`${d.siglaPartido} - ${d.siglaUf}`)
-    grupos.set(d.id, grupo)
   }
+  return todos
+}
 
-  return [...grupos.values()].sort((a, b) =>
-    a.deputado.nome.localeCompare(b.deputado.nome, 'pt-BR')
+async function buscarTodosDeputados(): Promise<Deputado[]> {
+  const [todos, atuais] = await Promise.all([
+    buscarPaginasDeputados('ordem=ASC&ordenarPor=nome', 35),
+    buscarPaginasDeputados('idLegislatura=57&ordem=ASC&ordenarPor=nome', 8)
+  ])
+
+  const idsAtuais = new Set(atuais.map(d => d.id))
+  const mapa = new Map<number, Deputado>()
+
+  todos.forEach(d => {
+    mapa.set(d.id, {
+      id: d.id,
+      nome: d.nome,
+      siglaPartido: d.siglaPartido,
+      siglaUf: d.siglaUf,
+      atual: idsAtuais.has(d.id)
+    })
+  })
+
+  return Array.from(mapa.values()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+}
+
+async function buscarDespesas(id: number, ano: number): Promise<Despesa[]> {
+  const primeira = await fetch(`/api-camara/deputados/${id}/despesas?ano=${ano}&itens=100&pagina=1`)
+  if (!primeira.ok) return []
+  const json = await primeira.json()
+  let todas: Despesa[] = json.dados || []
+
+  const linkLast = (json.links || []).find((l: any) => l.rel === 'last')?.href
+  const totalPaginas = linkLast
+    ? Number(new URL(linkLast, window.location.origin).searchParams.get('pagina'))
+    : 1
+
+  if (totalPaginas > 1) {
+    const paginas = Array.from({ length: totalPaginas - 1 }, (_, i) => i + 2)
+    for (let i = 0; i < paginas.length; i += 6) {
+      const bloco = paginas.slice(i, i + 6)
+      const respostas = await Promise.all(
+        bloco.map(p =>
+          fetch(`/api-camara/deputados/${id}/despesas?ano=${ano}&itens=100&pagina=${p}`)
+            .then(r => (r.ok ? r.json() : { dados: [] }))
+            .then(j => j.dados || [])
+        )
+      )
+      respostas.forEach(lista => todas.push(...lista))
+    }
+  }
+  return todas
+}
+
+function resumo(despesas: Despesa[]) {
+  const pagos = despesas.filter(d => d.valorLiquido > 0).reduce((s, d) => s + d.valorLiquido, 0)
+  const devolvidos = Math.abs(
+    despesas.filter(d => d.valorLiquido < 0).reduce((s, d) => s + d.valorLiquido, 0)
   )
+  return { pagos, devolvidos, liquido: pagos - devolvidos, registros: despesas.length }
 }
 
-function agruparCategorias(despesas: Despesa[]) {
-  const categorias = new Map<string, number>()
-
-  for (const d of despesas) {
-    const nome = d.tipoDespesa || 'Não informada'
-    categorias.set(nome, (categorias.get(nome) ?? 0) + d.valorLiquido)
-  }
-
-  return categorias
+function textoPartidoUf(d: Deputado) {
+  return [d.siglaPartido, d.siglaUf].filter(Boolean).join(' - ') || 'Sem partido/UF'
 }
 
-function valorMensal(despesas: Despesa[], mes: number) {
-  const registros = despesas.filter(d => d.mes === mes)
-  return registros.length ? somar(registros) : null
-}
-
-type GraficoProps = {
+type PickerProps = {
   titulo: string
-  dados: { rotulo: string; a: number | null; b: number | null }[]
-  nomes: [string, string]
-  horizontal?: boolean
+  classeCor: string
+  selecionado: Deputado | null
+  outroSelecionadoId?: number
+  busca: string
+  onBusca: (v: string) => void
+  filtro: 'todos' | 'atuais' | 'antigos'
+  onFiltro: (f: 'todos' | 'atuais' | 'antigos') => void
+  lista: Deputado[]
+  carregando: boolean
+  onSelecionar: (d: Deputado) => void
+  onLimpar: () => void
 }
 
-function Grafico({ titulo, dados, nomes, horizontal = false }: GraficoProps) {
-  const formatar = (v: number) => `R$ ${Number(v).toLocaleString('pt-BR')}`
+function SeletorDeputado({
+  titulo, classeCor, selecionado, outroSelecionadoId,
+  busca, onBusca, filtro, onFiltro, lista, carregando,
+  onSelecionar, onLimpar
+}: PickerProps) {
+  const termo = busca.trim().toLowerCase()
+  const filtrados = useMemo(() => {
+    return lista.filter(d => {
+      if (filtro === 'atuais' && !d.atual) return false
+      if (filtro === 'antigos' && d.atual) return false
+      if (!termo) return true
+      const alvo = `${d.nome} ${d.siglaPartido || ''} ${d.siglaUf || ''}`.toLowerCase()
+      return alvo.includes(termo)
+    })
+  }, [lista, filtro, termo])
+
+  const visiveis = filtrados.slice(0, 60)
 
   return (
-    <section className="comparador-painel">
-      <h3>{titulo}</h3>
-
-      <div className="comparador-scroll">
-        <div className="comparador-area">
-          <ResponsiveContainer width="100%"
-            height={horizontal ? Math.max(300, dados.length * 55) : 320}>
-            <BarChart data={dados} layout={horizontal ? 'vertical' : 'horizontal'}>
-              <CartesianGrid strokeDasharray="3 3" />
-
-              {horizontal ? (
-                <>
-                  <XAxis type="number" tickFormatter={formatar} />
-                  <YAxis type="category" dataKey="rotulo" width={190}
-                    interval={0}
-                    tickFormatter={v => v.length > 25 ? `${v.slice(0, 25)}...` : v} />
-                  <ReferenceLine x={0} stroke="#94a3b8" />
-                </>
-              ) : (
-                <>
-                  <XAxis dataKey="rotulo" />
-                  <YAxis width={90} tickFormatter={formatar} />
-                  <ReferenceLine y={0} stroke="#94a3b8" />
-                </>
-              )}
-
-              <Tooltip formatter={v => moeda.format(Number(v))} />
-              <Legend />
-              <Bar dataKey="a" name={nomes[0]} fill="#059669" />
-              <Bar dataKey="b" name={nomes[1]} fill="#2563eb" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+    <div className={`comp-picker ${classeCor}`}>
+      <div className="comp-picker-header">
+        <span className="comp-picker-titulo">{titulo}</span>
+        {selecionado && (
+          <button type="button" className="comp-btn-trocar" onClick={onLimpar}>
+            Trocar
+          </button>
+        )}
       </div>
-    </section>
+
+      {selecionado ? (
+        <div className="comp-selecionado-box">
+          <div className="comp-selecionado-icone">
+            <Check size={18} />
+          </div>
+          <div className="comp-selecionado-info">
+            <strong>{selecionado.nome}</strong>
+            <span>
+              {textoPartidoUf(selecionado)} • {selecionado.atual ? 'Deputado atual' : 'Ex-deputado'}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="comp-search-box">
+            <Search size={16} />
+            <input
+              type="text"
+              placeholder="Digite o nome do deputado..."
+              value={busca}
+              onChange={e => onBusca(e.target.value)}
+            />
+          </div>
+
+          <div className="comp-pills">
+            <button
+              type="button"
+              className={filtro === 'todos' ? 'active' : ''}
+              onClick={() => onFiltro('todos')}
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              className={filtro === 'atuais' ? 'active' : ''}
+              onClick={() => onFiltro('atuais')}
+            >
+              Atuais
+            </button>
+            <button
+              type="button"
+              className={filtro === 'antigos' ? 'active' : ''}
+              onClick={() => onFiltro('antigos')}
+            >
+              Ex-deputados
+            </button>
+          </div>
+
+          <div className="comp-lista-deputados">
+            {carregando ? (
+              <p className="comp-lista-aviso">
+                <RefreshCw size={15} /> Carregando deputados...
+              </p>
+            ) : visiveis.length === 0 ? (
+              <p className="comp-lista-aviso">
+                Nenhum deputado encontrado com esse filtro.
+              </p>
+            ) : (
+              visiveis.map(d => {
+                const jaNoOutro = outroSelecionadoId === d.id
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    className={`comp-deputado-item ${jaNoOutro ? 'disabled' : ''}`}
+                    onClick={() => !jaNoOutro && onSelecionar(d)}
+                    disabled={jaNoOutro}
+                    title={jaNoOutro ? 'Já selecionado no outro lado' : 'Clique para escolher'}
+                  >
+                    <div className="comp-deputado-nome">
+                      <User size={15} />
+                      <span>{d.nome}</span>
+                    </div>
+                    <div className="comp-deputado-meta">
+                      <span>{textoPartidoUf(d)}</span>
+                      <span className={`comp-badge ${d.atual ? 'atual' : 'antigo'}`}>
+                        {d.atual ? 'Atual' : 'Ex'}
+                      </span>
+                    </div>
+                  </button>
+                )
+              })
+            )}
+          </div>
+
+          {filtrados.length > 60 && (
+            <small className="comp-hint">
+              Mostrando 60 de {filtrados.length}. Digite o nome para achar mais rápido.
+            </small>
+          )}
+        </>
+      )}
+    </div>
   )
 }
 
 export default function ComparadorPage() {
-  const [legA, setLegA] = useState(0)
-  const [legB, setLegB] = useState(0)
-  const [idA, setIdA] = useState('')
-  const [idB, setIdB] = useState('')
-  const [anoA, setAnoA] = useState(anoAtual)
-  const [anoB, setAnoB] = useState(0)
-  const [mes, setMes] = useState(0)
+  const [ano, setAno] = useState(ANO_MAX)
+  const [deputados, setDeputados] = useState<Deputado[]>([])
+  const [carregandoLista, setCarregandoLista] = useState(true)
 
-  const segundoAno = anoB || anoA
+  const [buscaA, setBuscaA] = useState('')
+  const [buscaB, setBuscaB] = useState('')
+  const [filtroA, setFiltroA] = useState<'todos' | 'atuais' | 'antigos'>('todos')
+  const [filtroB, setFiltroB] = useState<'todos' | 'atuais' | 'antigos'>('todos')
 
-  const listaA = useDeputados(legA || undefined)
-  const listaB = useDeputados(legB || undefined)
+  const [depA, setDepA] = useState<Deputado | null>(null)
+  const [depB, setDepB] = useState<Deputado | null>(null)
 
-  const deputadosA = agruparDeputados(listaA.data ?? [])
-  const deputadosB = agruparDeputados(listaB.data ?? [])
+  const [comparando, setComparando] = useState(false)
+  const [erro, setErro] = useState('')
+  const [avisoSelecao, setAvisoSelecao] = useState('')
 
-  const deputadoA = deputadosA.find(d => String(d.deputado.id) === idA)
-  const deputadoB = deputadosB.find(d => String(d.deputado.id) === idB)
+  const [resultado, setResultado] = useState<{
+    depA: Deputado
+    depB: Deputado
+    despesasA: Despesa[]
+    despesasB: Despesa[]
+    ano: number
+  } | null>(null)
 
-  const consultaA = useDespesas(idA, anoA)
-  const consultaB = useDespesas(idB, segundoAno)
+  useEffect(() => {
+    setCarregandoLista(true)
+    buscarTodosDeputados()
+      .then(lista => setDeputados(lista))
+      .catch(() => setErro('Não foi possível carregar a lista de deputados.'))
+      .finally(() => setCarregandoLista(false))
+  }, [])
 
-  const dadosA = consultaA.data ?? []
-  const dadosB = consultaB.data ?? []
+  const limparResultadoSeMudar = () => {
+    if (resultado) setResultado(null)
+    if (avisoSelecao) setAvisoSelecao('')
+  }
 
-  const despesasA = dadosA.filter(d => !mes || d.mes === mes)
-  const despesasB = dadosB.filter(d => !mes || d.mes === mes)
+  const trocarDeputados = () => {
+    const a = depA
+    setDepA(depB)
+    setDepB(a)
+    setBuscaA(buscaB)
+    setBuscaB(buscaA)
+    setFiltroA(filtroB)
+    setFiltroB(filtroA)
+    limparResultadoSeMudar()
+  }
 
-  const totalA = somar(despesasA)
-  const totalB = somar(despesasB)
+  const comparar = async () => {
+    setAvisoSelecao('')
+    setErro('')
 
-  const categoriasA = agruparCategorias(despesasA)
-  const categoriasB = agruparCategorias(despesasB)
-
-  const categorias = [...new Set([
-    ...categoriasA.keys(), ...categoriasB.keys()
-  ])].map(rotulo => ({
-    rotulo,
-    a: despesasA.length ? categoriasA.get(rotulo) ?? 0 : null,
-    b: despesasB.length ? categoriasB.get(rotulo) ?? 0 : null
-  })).sort((a, b) =>
-    ((b.a ?? 0) + (b.b ?? 0)) - ((a.a ?? 0) + (a.b ?? 0))
-  )
-
-  const mensal = meses.map((m, i) => ({
-    rotulo: m.slice(0, 3),
-    a: valorMensal(dadosA, i + 1),
-    b: valorMensal(dadosB, i + 1)
-  }))
-
-  const seletores = [
-    {
-      titulo: 'Primeiro parlamentar',
-      legislatura: legA,
-      setLeg: setLegA,
-      id: idA,
-      setId: setIdA,
-      outro: idB,
-      deputados: deputadosA,
-      consulta: listaA
-    },
-    {
-      titulo: 'Segundo parlamentar',
-      legislatura: legB,
-      setLeg: setLegB,
-      id: idB,
-      setId: setIdB,
-      outro: idA,
-      deputados: deputadosB,
-      consulta: listaB
+    if (!depA || !depB) {
+      setAvisoSelecao('Escolha os dois deputados na lista acima antes de clicar em Comparar.')
+      return
     }
-  ]
+    if (depA.id === depB.id) {
+      setAvisoSelecao('Escolha dois deputados diferentes para fazer a comparação.')
+      return
+    }
+
+    setComparando(true)
+    setResultado(null)
+    try {
+      const [despesasA, despesasB] = await Promise.all([
+        buscarDespesas(depA.id, ano),
+        buscarDespesas(depB.id, ano)
+      ])
+      setResultado({ depA, depB, despesasA, despesasB, ano })
+    } catch {
+      setErro('Erro ao buscar as despesas na API da Câmara. Tente novamente.')
+    } finally {
+      setComparando(false)
+    }
+  }
+
+  const resA = useMemo(() => resumo(resultado?.despesasA || []), [resultado])
+  const resB = useMemo(() => resumo(resultado?.despesasB || []), [resultado])
+
+  const diferenca = resA.liquido - resB.liquido
+  const percentual =
+    resB.liquido !== 0
+      ? Math.abs((diferenca / Math.abs(resB.liquido)) * 100).toFixed(1)
+      : '0'
+
+  const quemGastouMais =
+    resA.liquido > resB.liquido
+      ? resultado?.depA.nome
+      : resB.liquido > resA.liquido
+        ? resultado?.depB.nome
+        : null
+
+  const mesesGrafico = useMemo(() => {
+    if (!resultado) return []
+    const nomeA = resultado.depA.nome
+    const nomeB = resultado.depB.nome
+    return mesesAbrev.map((mes, i) => {
+      const num = i + 1
+      const somaA = resultado.despesasA
+        .filter(d => d.mes === num)
+        .reduce((s, d) => s + d.valorLiquido, 0)
+      const somaB = resultado.despesasB
+        .filter(d => d.mes === num)
+        .reduce((s, d) => s + d.valorLiquido, 0)
+      return { mes, [nomeA]: somaA, [nomeB]: somaB }
+    })
+  }, [resultado])
+
+  const categorias = useMemo(() => {
+    if (!resultado) return []
+    const mapa = new Map<string, { a: number; b: number }>()
+    const add = (lista: Despesa[], chave: 'a' | 'b') => {
+      lista.forEach(d => {
+        const cat = d.tipoDespesa || 'Outros'
+        const atual = mapa.get(cat) || { a: 0, b: 0 }
+        atual[chave] += d.valorLiquido
+        mapa.set(cat, atual)
+      })
+    }
+    add(resultado.despesasA, 'a')
+    add(resultado.despesasB, 'b')
+    return Array.from(mapa, ([categoria, v]) => ({
+      categoria,
+      a: v.a,
+      b: v.b,
+      diferenca: Math.abs(v.a - v.b),
+      quemGastouMais: v.a > v.b ? resultado.depA.nome : v.b > v.a ? resultado.depB.nome : 'Empate'
+    }))
+      .sort((x, y) => y.diferenca - x.diferenca)
+      .slice(0, 8)
+  }, [resultado])
 
   return (
-    <>
-      <Header title="Comparador histórico"
-        description="Compare parlamentares de diferentes legislaturas." />
+    <main className="comp-page">
+      <header className="comp-header">
+        <h1>Comparador de Gastos: quem gastou mais?</h1>
+        <p>
+          Escolha o ano e clique em dois deputados abaixo para descobrir de forma simples quem gastou mais
+          com a cota parlamentar. Pode escolher deputados atuais ou de anos anteriores.
+        </p>
+      </header>
 
-      <main className="page-content">
-        <div className="comparador-filtros">
-          {seletores.map(s => (
-            <label key={s.titulo}>
-              Legislatura - {s.titulo}
-
-              <select value={s.legislatura} onChange={e => {
-                s.setLeg(Number(e.target.value))
-                s.setId('')
-              }}>
-                <option value={0}>Atualmente em exercício</option>
-
-                {legislaturas.map(l => (
-                  <option key={l.id} value={l.id}>
-                    {l.id}ª Legislatura ({l.inicio} - {l.fim})
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-
-          
-            {seletores.map(s => (
-            <SeletorDeputado
-                key={`${s.titulo}-${s.legislatura}`}
-                titulo={s.titulo}
-                deputados={s.deputados}
-                id={s.id}
-                outro={s.outro}
-                onChange={s.setId}
-                carregando={s.consulta.isPending}
-                erro={s.consulta.isError}
-            />
-            ))}
-
-          <label>
-            Ano do primeiro parlamentar
-            <select value={anoA} onChange={e => setAnoA(Number(e.target.value))}>
-              {anos.map(a => <option key={a} value={a}>{a}</option>)}
-            </select>
-          </label>
-
-          <label>
-            Ano do segundo parlamentar
-            <select value={anoB} onChange={e => setAnoB(Number(e.target.value))}>
-              <option value={0}>Mesmo ano do primeiro</option>
-              {anos.map(a => <option key={a} value={a}>{a}</option>)}
-            </select>
-          </label>
-
-          <label>
-            Mês consultado
-            <select value={mes} onChange={e => setMes(Number(e.target.value))}>
-              <option value={0}>Todos os meses</option>
-
-              {meses.map((m, i) => (
-                <option key={m} value={i + 1}>{m}</option>
-              ))}
-            </select>
-          </label>
+      <section className="comp-panel">
+        <div className="comp-panel-title">
+          <span className="comp-step">Passo 1</span>
+          <h2>Escolha o ano e os dois deputados</h2>
         </div>
 
-        {(!idA || !idB) && (
-          <p>Selecione dois parlamentares para iniciar a comparação.</p>
+        <div className="comp-year-row">
+          <label className="comp-field comp-year-field">
+            <span>Ano das despesas</span>
+            <select
+              className="comp-select"
+              value={ano}
+              onChange={e => {
+                setAno(Number(e.target.value))
+                limparResultadoSeMudar()
+              }}
+            >
+              {anos.map(a => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </label>
+          <p className="comp-dica-ano">
+            Dica: escolha o ano e depois clique no nome de um deputado na lista de cada lado.
+          </p>
+        </div>
+
+        <div className="comp-duel">
+          <SeletorDeputado
+            titulo="Deputado 1"
+            classeCor="picker-a"
+            selecionado={depA}
+            outroSelecionadoId={depB?.id}
+            busca={buscaA}
+            onBusca={setBuscaA}
+            filtro={filtroA}
+            onFiltro={setFiltroA}
+            lista={deputados}
+            carregando={carregandoLista}
+            onSelecionar={d => {
+              setDepA(d)
+              limparResultadoSeMudar()
+            }}
+            onLimpar={() => {
+              setDepA(null)
+              limparResultadoSeMudar()
+            }}
+          />
+
+          <button
+            type="button"
+            className="comp-swap-btn"
+            onClick={trocarDeputados}
+            title="Trocar deputado 1 com deputado 2"
+          >
+            <ArrowLeftRight size={18} />
+            <span>Trocar lados</span>
+          </button>
+
+          <SeletorDeputado
+            titulo="Deputado 2"
+            classeCor="picker-b"
+            selecionado={depB}
+            outroSelecionadoId={depA?.id}
+            busca={buscaB}
+            onBusca={setBuscaB}
+            filtro={filtroB}
+            onFiltro={setFiltroB}
+            lista={deputados}
+            carregando={carregandoLista}
+            onSelecionar={d => {
+              setDepB(d)
+              limparResultadoSeMudar()
+            }}
+            onLimpar={() => {
+              setDepB(null)
+              limparResultadoSeMudar()
+            }}
+          />
+        </div>
+
+        {avisoSelecao && (
+          <div className="comp-warning">
+            <AlertTriangle size={18} />
+            <span>{avisoSelecao}</span>
+          </div>
         )}
 
-        {idA && idB && (consultaA.isPending || consultaB.isPending) && (
-          <p>Carregando despesas parlamentares...</p>
+        {erro && (
+          <div className="comp-error">
+            <AlertTriangle size={18} />
+            <span>{erro}</span>
+          </div>
         )}
 
-        {idA && idB && (consultaA.isError || consultaB.isError) && (
-          <p role="alert">Não foi possível carregar todas as despesas.</p>
-        )}
+        <div className="comp-actions">
+          <button
+            type="button"
+            className="comp-btn-primary"
+            onClick={comparar}
+            disabled={comparando || !depA || !depB}
+          >
+            {comparando ? 'Buscando despesas...' : 'Comparar quem gastou mais'}
+          </button>
 
-        {deputadoA && deputadoB && consultaA.isSuccess && consultaB.isSuccess && (
-          <>
-            <div className="comparador-cards">
-              {[
-                { grupo: deputadoA, total: totalA, registros: despesasA.length, ano: anoA },
-                { grupo: deputadoB, total: totalB, registros: despesasB.length, ano: segundoAno }
-              ].map(({ grupo, total, registros, ano }) => {
-                const d = grupo.deputado
+          {resultado && (
+            <button
+              type="button"
+              className="comp-btn-ghost"
+              onClick={() => setResultado(null)}
+            >
+              Limpar resultado
+            </button>
+          )}
+        </div>
+      </section>
 
-                return (
-                  <article className="comparador-card" key={d.id}>
-                    {d.urlFoto && <img src={d.urlFoto} alt={d.nome} />}
+      {!resultado && !comparando && (
+        <section className="comp-guide">
+          <div className="comp-panel-title">
+            <span className="comp-step">Passo 2</span>
+            <h2>Como usar (bem simples)</h2>
+          </div>
+          <ol>
+            <li>Escolha o <strong>ano</strong> no topo (por exemplo, 2026).</li>
+            <li>No quadro verde (<strong>Deputado 1</strong>), digite o nome ou clique em um deputado da lista.</li>
+            <li>No quadro azul (<strong>Deputado 2</strong>), faça o mesmo com o outro deputado.</li>
+            <li>Clique no botão verde <strong>Comparar quem gastou mais</strong>.</li>
+          </ol>
+          <p className="comp-guide-note">
+            <Info size={16} />
+            O resultado vai mostrar em letras grandes quem gastou mais, quanto foi pago e quanto foi devolvido.
+          </p>
+        </section>
+      )}
 
-                    <h3>{d.nome}</h3>
-                    <p>{[...grupo.vinculos].join(' | ')}</p>
+      {comparando && (
+        <section className="comp-guide">
+          <p className="comp-loading">
+            <RefreshCw size={18} /> Buscando despesas de {depA?.nome} e {depB?.nome} em {ano}...
+          </p>
+        </section>
+      )}
 
-                    <span>Total de despesas - {ano}</span>
-                    <strong>{registros ? moeda.format(total) : 'Sem registros'}</strong>
-                    <p>{registros} registros de despesas</p>
-
-                    <Link to={`/parlamentares/${d.id}`}>
-                      Ver perfil parlamentar
-                    </Link>
-                  </article>
-                )
-              })}
-            </div>
-
-            <section className="comparador-diferenca">
-              <p>Diferença absoluta entre os valores</p>
-              <strong>
-                {despesasA.length && despesasB.length
-                  ? moeda.format(Math.abs(totalA - totalB))
-                  : 'Dados insuficientes'}
-              </strong>
+      {resultado && (
+        <>
+          {resultado.despesasA.length === 0 && resultado.despesasB.length === 0 ? (
+            <section className="comp-guide">
+              <h2>Nenhuma despesa encontrada em {resultado.ano}</h2>
+              <p>
+                Nenhum dos dois deputados escolhidos tem despesas registradas nesse ano.
+                Tente trocar o ano ou escolher outros deputados.
+              </p>
             </section>
+          ) : (
+            <>
+              <section className={`comp-verdict ${quemGastouMais ? 'has-winner' : 'is-tie'}`}>
+                <div className="comp-verdict-label">
+                  <Trophy size={26} />
+                  <span>{quemGastouMais ? 'QUEM GASTOU MAIS' : 'RESULTADO DA COMPARAÇÃO'}</span>
+                </div>
 
-            {!!(dadosA.length || dadosB.length) && (
-              <Grafico
-                titulo={`Comparação mensal - ${anoA} e ${segundoAno}`}
-                dados={mensal}
-                nomes={[
-                  `${deputadoA.deputado.nome} (${anoA})`,
-                  `${deputadoB.deputado.nome} (${segundoAno})`
-                ]}
-              />
-            )}
+                {quemGastouMais ? (
+                  <>
+                    <h2 className="comp-winner-name">{quemGastouMais}</h2>
+                    <p className="comp-verdict-text">
+                      Em <strong>{resultado.ano}</strong>, {quemGastouMais} gastou{' '}
+                      <strong>{brl.format(Math.abs(diferenca))}</strong> a mais ({percentual}%)
+                      que o outro deputado.
+                    </p>
+                    <p className="comp-verdict-sub">
+                      Saldo líquido: <strong>{brl.format(Math.max(resA.liquido, resB.liquido))}</strong>{' '}
+                      contra <strong>{brl.format(Math.min(resA.liquido, resB.liquido))}</strong>.
+                    </p>
+                  </>
+                ) : (
+                  <h2 className="comp-winner-name">
+                    Empate: os dois têm o mesmo saldo líquido ({brl.format(resA.liquido)}).
+                  </h2>
+                )}
 
-            {!!categorias.length && (
-              <Grafico
-                titulo="Comparação por categoria no período selecionado"
-                dados={categorias}
-                nomes={[
-                  `${deputadoA.deputado.nome} (${anoA})`,
-                  `${deputadoB.deputado.nome} (${segundoAno})`
-                ]}
-                horizontal
-              />
-            )}
+                {(resA.liquido < 0 || resB.liquido < 0) && (
+                  <div className="comp-negative-note">
+                    <AlertTriangle size={18} />
+                    <span>
+                      <strong>Atenção:</strong> um ou ambos os deputados têm saldo líquido negativo.
+                      Isso acontece quando as <strong>devoluções/estornos</strong> (dinheiro devolvido)
+                      superam os gastos pagos no período.
+                    </span>
+                  </div>
+                )}
+              </section>
 
-            <p className="comparador-nota">
-              Os vínculos partidários correspondem à listagem selecionada.
-              Os valores representam despesas líquidas da cota parlamentar,
-              sem correção monetária pela inflação.
-              O gráfico mensal apresenta os anos completos.
-              A ausência de registros não significa necessariamente ausência de gastos.
-            </p>
-          </>
-        )}
-      </main>
-    </>
+              <section className="comp-cards-grid">
+                {[
+                  { dep: resultado.depA, res: resA, classe: 'card-a', vazio: resultado.despesasA.length === 0 },
+                  { dep: resultado.depB, res: resB, classe: 'card-b', vazio: resultado.despesasB.length === 0 }
+                ].map(({ dep, res, classe, vazio }) => (
+                  <article key={dep.id} className={`comp-card ${classe}`}>
+                    <h3>{dep.nome}</h3>
+                    <p className="comp-card-meta">
+                      {textoPartidoUf(dep)} • {dep.atual ? 'Deputado atual' : 'Ex-deputado'}
+                    </p>
+
+                    {vazio ? (
+                      <p className="comp-empty-card">
+                        Sem despesas registradas em {resultado.ano}.
+                      </p>
+                    ) : (
+                      <>
+                        <div className="comp-big-number-label">Saldo líquido no ano</div>
+                        <div className="comp-big-number">{brl.format(res.liquido)}</div>
+
+                        <dl className="comp-stats">
+                          <div>
+                            <dt>Gastos pagos</dt>
+                            <dd>{brl.format(res.pagos)}</dd>
+                          </div>
+                          <div>
+                            <dt>Devoluções / estornos</dt>
+                            <dd>{brl.format(res.devolvidos)}</dd>
+                          </div>
+                          <div>
+                            <dt>Registros</dt>
+                            <dd>{res.registros}</dd>
+                          </div>
+                        </dl>
+                      </>
+                    )}
+                  </article>
+                ))}
+              </section>
+
+              <section className="comp-section">
+                <h3>Comparação mês a mês</h3>
+                <p className="comp-section-desc">
+                  <strong>Como ler:</strong> barras verdes são do deputado 1; barras azuis são do deputado 2.
+                  Valores negativos indicam meses com mais devoluções do que gastos.
+                </p>
+                <ResponsiveContainer width="100%" height={320}>
+                  <BarChart data={mesesGrafico}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="mes" />
+                    <YAxis width={90} tickFormatter={v => brl.format(Number(v)).replace(',00', '')} />
+                    <Tooltip formatter={v => brl.format(Number(v))} />
+                    <Legend />
+                    <Bar dataKey={resultado.depA.nome} fill="#059669" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey={resultado.depB.nome} fill="#2563eb" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </section>
+
+              <section className="comp-section">
+                <h3>Quem gastou mais em cada categoria</h3>
+                <p className="comp-section-desc">
+                  As categorias com maior diferença entre os dois deputados em {resultado.ano}.
+                </p>
+                {categorias.length ? (
+                  <div className="comp-table-wrap">
+                    <table className="comp-table">
+                      <thead>
+                        <tr>
+                          <th>Categoria</th>
+                          <th>{resultado.depA.nome}</th>
+                          <th>{resultado.depB.nome}</th>
+                          <th>Quem gastou mais</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {categorias.map(c => (
+                          <tr key={c.categoria}>
+                            <td>{c.categoria}</td>
+                            <td>{brl.format(c.a)}</td>
+                            <td>{brl.format(c.b)}</td>
+                            <td>
+                              <span className={c.quemGastouMais === 'Empate' ? 'tag-tie' : 'tag-winner'}>
+                                {c.quemGastouMais === 'Empate' ? 'Empate' : c.quemGastouMais}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p>Sem categorias para comparar neste ano.</p>
+                )}
+              </section>
+
+              <section className="comp-summary">
+                <h3>Resumo em linguagem simples</h3>
+                <p>
+                  {quemGastouMais
+                    ? `Em ${resultado.ano}, ${quemGastouMais} gastou mais com a cota parlamentar: R$ ${
+                        Math.abs(diferenca).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+                      } a mais que o outro deputado.`
+                    : `Em ${resultado.ano}, os dois deputados tiveram exatamente o mesmo saldo líquido: ${brl.format(resA.liquido)}.`}
+                </p>
+              </section>
+            </>
+          )}
+        </>
+      )}
+    </main>
   )
 }

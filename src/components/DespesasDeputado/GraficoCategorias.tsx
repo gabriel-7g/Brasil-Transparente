@@ -1,13 +1,15 @@
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip,
-  CartesianGrid, ResponsiveContainer, ReferenceLine
+  CartesianGrid, ResponsiveContainer, Cell
 } from 'recharts'
-import type { Despesa } from '../../types/despesa'
+import './DespesasDeputado.css'
 
-const moeda = new Intl.NumberFormat('pt-BR', {
-  style: 'currency',
-  currency: 'BRL'
-})
+const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+type Despesa = {
+  tipoDespesa?: string
+  valorLiquido: number
+}
 
 export default function GraficoCategorias({ despesas }: { despesas: Despesa[] }) {
   const categorias = new Map<string, number>()
@@ -18,33 +20,50 @@ export default function GraficoCategorias({ despesas }: { despesas: Despesa[] })
   })
 
   const dados = Array.from(categorias, ([categoria, valor]) => ({
-    categoria, valor
+    categoria,
+    valor: Math.abs(valor),
+    negativo: valor < 0
   })).sort((a, b) => b.valor - a.valor)
 
   return (
-    <div className="despesas-grafico">
+    <div className="grafico-categorias">
       <h3>Despesas por categoria</h3>
       <p>Distribuição dos valores líquidos no período selecionado.</p>
 
       {dados.length ? (
-        <ResponsiveContainer width="100%" height={Math.max(250, dados.length * 45)}>
-          <BarChart data={dados} layout="vertical">
-            <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-            <XAxis type="number"
-              domain={[
-                min => Math.min(0, min),
-                max => Math.max(0, max)
-              ]}
-              tickFormatter={v => `R$ ${Number(v).toLocaleString('pt-BR')}`} />
-            <YAxis type="category" dataKey="categoria" width={200}
-              interval={0}
-              tickFormatter={v => v.length > 25 ? `${v.slice(0, 25)}...` : v} />
-            <Tooltip formatter={v => moeda.format(Number(v))} />
-            <ReferenceLine x={0} stroke="#94a3b8" />
-            <Bar dataKey="valor" name="Despesas" fill="#059669" />
-          </BarChart>
-        </ResponsiveContainer>
-      ) : <p>Nenhuma despesa encontrada no período.</p>}
+        <>
+          <ResponsiveContainer width="100%" height={400}>
+            <BarChart data={dados} layout="vertical" margin={{ left: 150 }}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis
+                type="number"
+                tickFormatter={v => moeda.format(Number(v))}
+              />
+              <YAxis
+                type="category"
+                dataKey="categoria"
+                width={150}
+                tickFormatter={v => (v.length > 25 ? `${v.slice(0, 25)}...` : v)}
+              />
+              <Tooltip formatter={v => moeda.format(Number(v))} />
+              <Bar dataKey="valor" fill="#0d9488">
+                {dados.map((entry, index) => (
+                  <Cell
+                    key={index}
+                    fill={entry.negativo ? '#f97316' : '#0d9488'}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+
+          <p className="grafico-categorias-nota">
+            Barras laranja representam estornos ou devoluções (valor líquido negativo).
+          </p>
+        </>
+      ) : (
+        <p>Nenhuma despesa encontrada no período.</p>
+      )}
     </div>
   )
 }

@@ -1,295 +1,294 @@
-import { useState } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import {
-  Landmark, Scale, FileText, Vote, Users, Wallet,
-  ChartNoAxesColumn, Search, ArrowRight
+  TrendingUp, TrendingDown, Minus, Landmark,
+  PiggyBank, Receipt, ArrowRight, RefreshCw,
+  AlertTriangle, BookOpen
 } from 'lucide-react'
-import Header from '../components/Header/Header'
-import { useProposicoes, useVotacoes, useTemas } from '../hooks/useLegislativo'
-import { identificarLei, formatarData } from '../data/leis'
-import { useLeisPublicadas } from '../hooks/useLeis'
-import { resultadoVotacao, mesAtual } from '../utils/votacoes'
-import type { FiltrosProposicoes, Pagina } from '../types/legislativo'
-import '../styles/Legislativo.css'
 import '../styles/Inicio.css'
 
-const atalhos = [
-  { titulo: 'Parlamentares', path: '/parlamentares', icon: Users },
-  { titulo: 'Despesas públicas', path: '/despesas', icon: Wallet },
-  { titulo: 'Comparador', path: '/comparador', icon: ChartNoAxesColumn }
-]
+const REPO = 'joaoferreiral/raio-x-brasil'
+const BRANCHES = ['main', 'master']
+const PASTAS = ['data', 'dados', 'public/data', 'src/data']
 
-function TituloSecao({ titulo, path }: { titulo: string; path: string }) {
-  return (
-    <div className="inicio-titulo">
-      <h2>{titulo}</h2>
-      <Link to={path}>Ver todos <ArrowRight size={16} /></Link>
-    </div>
-  )
+type Status = 'melhorou' | 'piorou' | 'igual'
+
+type IndicadorProcessado = {
+  id: string
+  nome: string
+  valorFormatado: string
+  comparacao: string
+  status: Status
+  explicacao: string
+  Icone: any
 }
 
-function Resultados<T>({ consulta, renderizar }: {
-  consulta: {
-    data?: Pagina<T>
-    isPending: boolean
-    isError: boolean
-    isFetching: boolean
-    refetch: () => unknown
+type Medida = {
+  id: string
+  ano: string
+  titulo: string
+  resumo: string
+  quemSente: string
+  situacao: string
+  instrumento?: string
+}
+
+type GlossarioItem = {
+  termo: string
+  definicao: string
+}
+
+function extrairLista(json: any, chaves: string[]): any[] {
+  if (Array.isArray(json)) return json
+  for (const k of chaves) {
+    if (Array.isArray(json?.[k])) return json[k]
   }
-  renderizar: (item: T) => ReactNode
-}) {
-  if (consulta.isPending)
-    return <p role="status">Carregando informações...</p>
+  return []
+}
 
-  if (consulta.isError || !consulta.data)
-    return (
-      <div className="legislativo-estado" role="alert">
-        <p>Não foi possível carregar os dados.</p>
-        <button onClick={() => consulta.refetch()}>Tentar novamente</button>
-      </div>
-    )
+function formatarValor(valor: number, unidade = '', casas = 2) {
+  const numero = Number(valor).toLocaleString('pt-BR', {
+    minimumFractionDigits: casas,
+    maximumFractionDigits: casas
+  })
+  if (!unidade) return numero
+  return unidade.startsWith('%') ? `${numero}${unidade}` : `${numero} ${unidade}`
+}
 
-  return (
-    <div aria-busy={consulta.isFetching}>
-      {consulta.isFetching && <small role="status">Atualizando resultados...</small>}
+function calcularStatus(atual: number, antes: number, melhorQuando?: string): Status {
+  if (melhorQuando === 'neutro') return 'igual'
+  const menorEhMelhor = melhorQuando === 'menor'
+  if (atual === antes) return 'igual'
+  if (menorEhMelhor) return atual < antes ? 'melhorou' : 'piorou'
+  return atual > antes ? 'melhorou' : 'piorou'
+}
 
-      {consulta.data.dados.length ? (
-        <div className="legislativo-grid">
-          {consulta.data.dados.map(renderizar)}
-        </div>
-      ) : <p>Nenhum registro encontrado.</p>}
-    </div>
-  )
+function statusInfo(status: Status) {
+  if (status === 'melhorou') return { texto: 'Melhorou', classe: 'status-melhorou' }
+  if (status === 'piorou') return { texto: 'Piorou', classe: 'status-piorou' }
+  return { texto: 'Igual', classe: 'status-igual' }
+}
+
+async function buscarJson(nomeArquivo: string) {
+  for (const branch of BRANCHES) {
+    for (const pasta of PASTAS) {
+      const url = `https://raw.githubusercontent.com/${REPO}/${branch}/${pasta}/${nomeArquivo}?t=${Date.now()}`
+      try {
+        const res = await fetch(url)
+        if (res.ok) return await res.json()
+      } catch {
+        // tenta próximo
+      }
+    }
+  }
+  throw new Error(`Não encontrei ${nomeArquivo}`)
 }
 
 export default function InicioPage() {
-  const { leis } = useLeisPublicadas()
+  const [indicadores, setIndicadores] = useState<IndicadorProcessado[]>([])
+  const [medidas, setMedidas] = useState<Medida[]>([])
+  const [glossario, setGlossario] = useState<GlossarioItem[]>([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
 
-  const leisRecentes = [...leis]
-    .sort((a, b) => b.dataPublicacao.localeCompare(a.dataPublicacao))
-    .slice(0, 4)
+  useEffect(() => {
+    let ativo = true
+    async function carregar() {
+      setCarregando(true)
+      setErro('')
+      try {
+        const [indJson, medJson, gloJson] = await Promise.all([
+          buscarJson('indicadores.json').catch(() => []),
+          buscarJson('medidas.json').catch(() => []),
+          buscarJson('glossario.json').catch(() => [])
+        ])
 
-  const [filtros, setFiltros] = useState<FiltrosProposicoes>({
-    siglaTipo: 'PL', itens: 4
-  })
+        if (!ativo) return
 
-  const mes = mesAtual()
-  const dia = String(new Date().getDate()).padStart(2, '0')
-  const hoje = `${mes}-${dia}`
+        const listaInd = extrairLista(indJson, ['itens', 'indicadores', 'dados'])
+        const processados: IndicadorProcessado[] = listaInd.map((ind: any) => {
+          const atual = Number(ind.valor ?? ind.valorAtual ?? ind.atual ?? 0)
+          const antes = Number(ind.valorAntes ?? ind.valorAnterior ?? ind.antes ?? atual)
+          const unidade = ind.unidade || ind.sufixo || ''
+          const casas = ind.casas ?? 2
+          const nome = ind.nome || ind.titulo || ind.id || 'Indicador'
+          const status = ind.status
+            ? ind.status
+            : calcularStatus(atual, antes, ind.melhorQuando)
 
-  const temas = useTemas()
-  const projetos = useProposicoes(filtros)
-  const votacoes = useVotacoes({
-    dataInicio: `${mes}-01`, dataFim: hoje, itens: 4
-  })
+          const id = String(ind.id || nome).toLowerCase()
+          const Icone =
+            id.includes('selic') || id.includes('juro') ? PiggyBank :
+            id.includes('pib') || id.includes('cresc') ? TrendingUp :
+            id.includes('divida') || id.includes('dívida') ? Landmark :
+            id.includes('tribut') || id.includes('imposto') ? Receipt :
+            TrendingUp
 
-  const indicadores = [
-    { titulo: 'Leis cadastradas', valor: leis.length, icon: Scale },
-    {
-      titulo: 'Projetos exibidos',
-      valor: projetos.isError || projetos.isPlaceholderData
-        ? '—' : projetos.data?.dados.length ?? '—',
-      icon: FileText
-    },
-    {
-      titulo: 'Votações exibidas',
-      valor: votacoes.isError || votacoes.isPlaceholderData
-        ? '—' : votacoes.data?.dados.length ?? '—',
-      icon: Vote
+          const refAntes = ind.referenciaAntes || ind.dataAntes || 'dez/2022'
+          return {
+            id,
+            nome,
+            valorFormatado: formatarValor(atual, unidade, casas),
+            comparacao: `Era ${formatarValor(antes, unidade, casas)} em ${refAntes}`,
+            status,
+            explicacao: ind.dica || ind.explicacao || '',
+            Icone
+          }
+        })
+
+        const listaMed = extrairLista(medJson, ['itens', 'medidas', 'dados'])
+        const medidasProc: Medida[] = listaMed.map((m: any, i: number) => ({
+          id: String(m.id || i),
+          ano: String(m.data || m.ano || '').slice(0, 4),
+          titulo: m.titulo || m.nome || 'Medida',
+          resumo: m.resumo || m.descricao || '',
+          quemSente: m.quemSente || m.quem_sente || 'Não informado',
+          situacao: m.statusTexto || m.situacao || m.status || 'Não informada',
+          instrumento: m.instrumento || ''
+        }))
+
+        const listaGlo = extrairLista(gloJson, ['itens', 'glossario', 'termos', 'dados'])
+        const glossarioProc: GlossarioItem[] = listaGlo.map((g: any, i: number) => ({
+          termo: g.termo || g.nome || g.titulo || `Termo ${i + 1}`,
+          definicao: g.definicao || g.descricao || g.significado || ''
+        }))
+
+        setIndicadores(processados)
+        setMedidas(medidasProc)
+        setGlossario(glossarioProc)
+      } catch {
+        if (ativo) setErro('Não foi possível carregar os dados atualizados do Raio-X do Brasil.')
+      } finally {
+        if (ativo) setCarregando(false)
+      }
     }
-  ]
+    carregar()
+    return () => { ativo = false }
+  }, [])
 
   return (
-    <>
-      <Header title="Visão geral legislativa"
-        description="Acompanhe leis, projetos e decisões legislativas." />
+    <main className="inicio-page">
+      <header className="inicio-header">
+        <h1>O Brasil em números, sem complicação.</h1>
+        <p>
+          Indicadores, impostos e glossário atualizados automaticamente a partir do
+          projeto <strong>Raio-X do Brasil</strong>, comparados com dezembro de 2022.
+        </p>
+      </header>
 
-      <main className="page-content inicio">
-        <section className="inicio-banner">
-          <div>
-            <span>TRANSPARÊNCIA E CIDADANIA</span>
-            <h2>Entenda as decisões que transformam o Brasil</h2>
-            <p>
-              Consulte informações legislativas, acompanhe seus representantes
-              e conheça as decisões que afetam a sociedade.
-            </p>
-            <Link to="/leis">
-              Explorar legislação <ArrowRight size={18} />
-            </Link>
-          </div>
-          <Landmark size={120} aria-hidden="true" />
-        </section>
-
-        <div className="inicio-indicadores">
-          {indicadores.map(({ titulo, valor, icon: Icon }) => (
-            <article key={titulo}>
-              <Icon size={25} />
-              <span>{titulo}</span>
-              <strong>{valor}</strong>
-            </article>
-          ))}
+      <section className="inicio-governo">
+        <div className="inicio-governo-info">
+          <span>Fonte dos dados</span>
+          <strong>Raio-X do Brasil (GitHub)</strong>
         </div>
+        <div className="inicio-governo-info">
+          <span>Comparação</span>
+          <strong>Dezembro de 2022</strong>
+        </div>
+      </section>
 
-        <small className="inicio-nota">
-          Os indicadores representam a base local e os resultados exibidos,
-          não a totalidade da atividade legislativa.
-        </small>
+      {carregando && (
+        <p className="inicio-carregando">
+          <RefreshCw size={16} /> Buscando dados atualizados...
+        </p>
+      )}
 
-        <section className="inicio-secao">
-          <TituloSecao titulo="Leis publicadas" path="/leis" />
+      {erro && (
+        <div className="inicio-aviso">
+          <AlertTriangle size={18} /> {erro}
+        </div>
+      )}
 
-          <div className="legislativo-grid">
-            {leisRecentes.map(lei => (
-              <article key={lei.id} className="legislativo-card">
-                <div className="legislativo-card-topo">
-                  <span><Scale size={16} /> Publicada</span>
-                  <small>{formatarData(lei.dataPublicacao)}</small>
-                </div>
+      {!carregando && (
+        <>
+          <section className="inicio-resumo">
+            <h2>Melhorou ou piorou desde a posse?</h2>
+            <p>
+              Os principais números do país hoje, comparados com dez/2022.
+              <span className="legenda-verde"> Verde quando melhorou</span>,
+              <span className="legenda-vermelha"> vermelho quando piorou</span> e
+              <span className="legenda-cinza"> cinza quando depende do ponto de vista</span>.
+            </p>
 
-                <small>{identificarLei(lei)}</small>
-                <h2>{lei.titulo}</h2>
-                <p>{lei.resumo}</p>
+            {indicadores.length > 0 && (
+              <div className="inicio-grid">
+                {indicadores.map(ind => {
+                  const info = statusInfo(ind.status)
+                  const Icone = ind.Icone
+                  return (
+                    <article key={ind.id} className={`inicio-card ${info.classe}`}>
+                      <div className="inicio-card-topo">
+                        <Icone size={22} />
+                        <span className={`inicio-status ${info.classe}`}>{info.texto}</span>
+                      </div>
+                      <h3>{ind.nome}</h3>
+                      <strong className="inicio-valor">{ind.valorFormatado}</strong>
+                      <span className="inicio-comparacao">{ind.comparacao}</span>
+                      {ind.explicacao && <p className="inicio-explicacao">{ind.explicacao}</p>}
+                    </article>
+                  )
+                })}
+              </div>
+            )}
+          </section>
 
-                <div className="legislativo-tags">
-                  <span>{lei.tema}</span>
-                </div>
-
-                <Link to={`/leis/${lei.id}`}>
-                  Ver detalhes <ArrowRight size={17} />
-                </Link>
-              </article>
-            ))}
-          </div>
-
-          {!leisRecentes.length && <p>Nenhuma lei cadastrada.</p>}
-          <small className="inicio-nota">
-            Seleção de normas da base local, ordenada pela publicação.
-          </small>
-        </section>
-
-        <section className="inicio-secao">
-          <TituloSecao titulo="Explore os projetos de lei" path="/projetos" />
-
-          <form className="legislativo-filtros inicio-filtros"
-            onSubmit={e => {
-              e.preventDefault()
-              const dados = new FormData(e.currentTarget)
-
-              setFiltros({
-                siglaTipo: 'PL',
-                keywords: String(dados.get('busca') ?? '').trim() || undefined,
-                codTema: Number(dados.get('tema')) || undefined,
-                itens: 4
-              })
-            }}>
-            <label>
-              Palavra-chave
-              <input name="busca" placeholder="Ex.: educação, saúde, segurança..." />
-            </label>
-
-            <label>
-              Tema
-              <select name="tema" disabled={!temas.data?.length}>
-                <option value="">Todos os temas</option>
-                {temas.data?.map(tema => (
-                  <option key={tema.cod} value={tema.cod}>
-                    {tema.nome || tema.descricao || tema.sigla || tema.cod}
-                  </option>
+          {medidas.length > 0 && (
+            <section className="inicio-impostos">
+              <h2>O que mudou nos impostos</h2>
+              <p>Medidas que criaram, aumentaram ou reduziram tributos. Clique para entender quem sente no bolso.</p>
+              <div className="inicio-impostos-lista">
+                {medidas.map(m => (
+                  <details key={m.id} className="inicio-imposto-card">
+                    <summary>
+                      <span className="inicio-imposto-ano">{m.ano || '—'}</span>
+                      <strong>{m.titulo}</strong>
+                    </summary>
+                    <div className="inicio-imposto-corpo">
+                      {m.resumo && <p>{m.resumo}</p>}
+                      <p><strong>Quem sente:</strong> {m.quemSente}</p>
+                      <p><strong>Situação:</strong> {m.situacao}</p>
+                      {m.instrumento && <p><strong>Instrumento:</strong> {m.instrumento}</p>}
+                    </div>
+                  </details>
                 ))}
-              </select>
-            </label>
-
-            <button type="submit">
-              <Search size={18} /> Pesquisar
-            </button>
-          </form>
-
-          {temas.isError && (
-            <div className="legislativo-estado" role="alert">
-              <p>Não foi possível carregar os temas.</p>
-              <button onClick={() => temas.refetch()}>Tentar novamente</button>
-            </div>
+              </div>
+            </section>
           )}
 
-          <Resultados consulta={projetos} renderizar={projeto => (
-            <article key={projeto.id} className="legislativo-card">
-              <div className="legislativo-card-topo">
-                <span><FileText size={16} /> {projeto.siglaTipo}</span>
-                <small>{projeto.ano}</small>
+          {glossario.length > 0 && (
+            <section className="inicio-glossario">
+              <h2>Glossário político</h2>
+              <p>Termos e siglas explicados de forma simples.</p>
+              <div className="inicio-glossario-lista">
+                {glossario.map(item => (
+                  <details key={item.termo} className="inicio-glossario-card">
+                    <summary>
+                      <BookOpen size={16} />
+                      <strong>{item.termo}</strong>
+                    </summary>
+                    <div className="inicio-glossario-corpo">
+                      <p>{item.definicao}</p>
+                    </div>
+                  </details>
+                ))}
               </div>
+            </section>
+          )}
 
-              <h2>{projeto.siglaTipo} {projeto.numero}/{projeto.ano}</h2>
-              <p>{projeto.ementa || 'Ementa não disponibilizada.'}</p>
-
-              <Link to={`/projetos/${projeto.id}`}>
-                Acompanhar projeto <ArrowRight size={17} />
-              </Link>
-            </article>
-          )} />
-
-          <small className="inicio-nota">
-            Projetos de lei ordenados por identificador decrescente.
-            Consulte os detalhes para verificar a situação legislativa.
-          </small>
-        </section>
-
-        <section className="inicio-secao">
-          <TituloSecao titulo="Votações do mês" path="/votacoes" />
-
-          <Resultados consulta={votacoes} renderizar={votacao => (
-            <article key={votacao.id} className="legislativo-card">
-              <div className="legislativo-card-topo">
-                <span><Vote size={16} /> {votacao.siglaOrgao || 'Câmara'}</span>
-                <small>{votacao.data
-                  ? formatarData(votacao.data.slice(0, 10))
-                  : 'Data não informada'}</small>
-              </div>
-
-              <h2>{resultadoVotacao(votacao.aprovacao)}</h2>
-              <p>{votacao.descricao || 'Descrição não disponibilizada.'}</p>
-
-              <Link to={`/votacoes/${encodeURIComponent(votacao.id)}`}>
-                Consultar votação <ArrowRight size={17} />
-              </Link>
-            </article>
-          )} />
-
-          <small className="inicio-nota">
-            Período: {formatarData(`${mes}-01`)} a {formatarData(hoje)}.
-            A aprovação refere-se ao objeto específico da votação.
-          </small>
-        </section>
-
-        <section className="inicio-secao">
-          <h2>Transparência pública</h2>
-
-          <div className="inicio-atalhos">
-            {atalhos.map(({ titulo, path, icon: Icon }) => (
-              <Link key={path} to={path}>
-                <Icon size={26} />
-                <strong>{titulo}</strong>
-                <ArrowRight size={18} />
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <footer className="legislativo-nota">
-          <p>
-            Brasil Transparente é um projeto independente de informação
-            e transparência pública, sem vinculação partidária.
-          </p>
-          <a href="https://dadosabertos.camara.leg.br/"
-            target="_blank" rel="noreferrer">
-            Fonte: Dados Abertos da Câmara dos Deputados
-          </a>
-          <a href="https://www.camara.leg.br/legislacao/"
-            target="_blank" rel="noreferrer">
-            Fonte: Legislação da Câmara dos Deputados
-          </a>
-        </footer>
-      </main>
-    </>
+          <section className="inicio-bolso">
+            <div className="inicio-bolso-texto">
+              <h2>Decisões que mexem no seu bolso</h2>
+              <p>
+                Veja como deputados e senadores votaram em projetos que afetam
+                impostos, combustíveis, energia, tarifas e o orçamento.
+              </p>
+            </div>
+            <Link to="/bolso" className="inicio-botao-bolso">
+              Ver votações que mexem no bolso <ArrowRight size={18} />
+            </Link>
+          </section>
+        </>
+      )}
+    </main>
   )
 }
