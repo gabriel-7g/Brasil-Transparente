@@ -38,19 +38,6 @@ export function EtiquetaOrientacao({ valor }: { valor: Orientacao }) {
   )
 }
 
-export function OrientacaoPartido({ sigla }: { sigla?: string | null }) {
-  return (
-    <div>
-      <EtiquetaOrientacao valor={orientacaoPartido(sigla)} />
-      <small>
-        {' '}<a href={fontePartidos} target="_blank" rel="noreferrer">
-          INESC 2024
-        </a>
-      </small>
-    </div>
-  )
-}
-
 export function OrientacaoParlamentar({ casa, id, partido }: {
   casa: Casa
   id: string | number

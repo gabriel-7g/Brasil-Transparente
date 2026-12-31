@@ -46,11 +46,11 @@ export default function GraficoCategorias({ despesas }: { despesas: Despesa[] })
                 tickFormatter={v => (v.length > 25 ? `${v.slice(0, 25)}...` : v)}
               />
               <Tooltip formatter={v => moeda.format(Number(v))} />
-              <Bar dataKey="valor" fill="#0d9488">
+              <Bar dataKey="valor" fill="var(--color-chart-1)">
                 {dados.map((entry, index) => (
                   <Cell
                     key={index}
-                    fill={entry.negativo ? '#f97316' : '#0d9488'}
+                    fill={entry.negativo ? 'var(--color-accent)' : 'var(--color-chart-1)'}
                   />
                 ))}
               </Bar>

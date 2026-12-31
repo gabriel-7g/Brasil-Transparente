@@ -6,9 +6,9 @@
 
 .deputado-card {
   padding: 24px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   text-align: center;
   transition: transform 0.2s, box-shadow 0.2s;
 }
@@ -41,9 +41,9 @@
   gap: 12px;
   padding: 14px 16px;
   margin-bottom: 16px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--color-muted);
 }
 
@@ -56,7 +56,7 @@
   border: none;
   outline: none;
   background: transparent;
-  color: var(--color-dark);
+  color: var(--color-text);
   font-size: 14px;
 }
 
@@ -81,10 +81,10 @@
 .deputados-filters select,
 .deputados-filters button {
   padding: 12px 16px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-dark);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
   font-size: 14px;
   cursor: pointer;
 }
@@ -101,7 +101,7 @@
 }
 
 .deputados-filters button:hover {
-  background: #f1f5f9;
+  background: var(--color-surface-3);
 }
 
 .deputados-filters select:focus-visible,
@@ -170,10 +170,10 @@
   width: 100%;
   min-width: 0;
   padding: 14px 16px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-dark);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
   cursor: pointer;
 }
 

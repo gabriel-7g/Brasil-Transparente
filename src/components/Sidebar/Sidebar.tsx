@@ -1,39 +1,61 @@
+import { useState } from 'react'
 import { NavLink } from 'react-router'
-import { Landmark } from 'lucide-react'
+import { Landmark, Menu, X } from 'lucide-react'
 import { routeGroups } from '../../routes'
-import './Sidebar.css'
+import './sidebar.css'
 
 export default function Sidebar() {
+  const [aberto, setAberto] = useState(false)
+
   return (
-    <aside className="sidebar">
-      <div className="sidebar-brand">
-        <Landmark size={24} className="sidebar-brand-icon" />
-        <div className="sidebar-brand-text">
-          <strong>Brasil</strong>
-          <span>Transparente</span>
-        </div>
+    <>
+      <div className="mobile-bar">
+        <button
+          type="button"
+          aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={aberto}
+          aria-controls="sidebar"
+          onClick={() => setAberto(valor => !valor)}
+        >
+          {aberto ? <X size={24} /> : <Menu size={24} />}
+        </button>
+        <strong>Brasil Transparente</strong>
       </div>
 
-      <nav className="sidebar-nav">
-        {routeGroups.map(grupo => (
-          <div key={grupo.title} className="sidebar-group">
-            <span className="sidebar-group-title">{grupo.title}</span>
-            {grupo.routes.map(({ path, title, icon: Icon }) => (
-              <NavLink
-                key={path}
-                to={path}
-                end
-                className={({ isActive }: { isActive: boolean }) =>
-                  `sidebar-link${isActive ? ' active' : ''}`
-                }
-              >
-                <Icon size={18} />
-                <span>{title}</span>
-              </NavLink>
-            ))}
-          </div>
-        ))}
-      </nav>
-    </aside>
+      <aside id="sidebar" className={`sidebar ${aberto ? 'open' : ''}`}>
+        <div className="sidebar-logo">
+          <Landmark size={28} />
+          <strong>
+            Brasil <span>Transparente</span>
+          </strong>
+        </div>
+
+        <nav aria-label="Menu principal">
+          {routeGroups.map(grupo => (
+            <section
+              key={grupo.title}
+              className="sidebar-group"
+              aria-label={grupo.title}
+            >
+              <small>{grupo.title}</small>
+
+              {grupo.routes.map(({ path, title, icon: Icon }) => (
+                <NavLink
+                  key={path}
+                  to={path}
+                  end={path === '/' || path === '/despesas'}
+                  onClick={() => setAberto(false)}
+                >
+                  <Icon size={18} />
+                  <span>{title}</span>
+                </NavLink>
+              ))}
+            </section>
+          ))}
+        </nav>
+
+        <footer>Projeto independente · Dados públicos</footer>
+      </aside>
+    </>
   )
 }

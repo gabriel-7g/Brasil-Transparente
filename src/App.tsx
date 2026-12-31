@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
 import MainLayout from './layouts/MainLayout'
-import PlaceholderPage from './pages/PlaceholderPage'
 import InicioPage from './pages/InicioPage'
 import DeputadosPage from './pages/DeputadosPage'
 import DeputadoPerfil from './pages/DeputadoPerfil'
@@ -22,7 +21,6 @@ import GlossarioPage from './pages/GlossarioPage'
 import SobrePage from './pages/SobrePage'
 import { routes } from './routes'
 import './App.css'
-import './styles/LegacyDark.css'
 
 const paginas: Record<string, ReactNode> = {
   '/': <InicioPage />,
@@ -45,15 +43,10 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<MainLayout />}>
-          {routes.map(({ path, title }) => (
-            <Route
-              key={path}
-              path={path}
-              element={paginas[path] ?? <PlaceholderPage title={title} />}
-            />
+          {routes.map(({ path }) => (
+            <Route key={path} path={path} element={paginas[path]} />
           ))}
 
-          <Route path="/bolso" element={<BolsoPage />} />
           <Route path="/parlamentares/:id" element={<DeputadoPerfil />} />
           <Route path="/senadores/:id" element={<SenadorPerfil />} />
           <Route path="/projetos/:id" element={<ProjetoDetalhesPage />} />

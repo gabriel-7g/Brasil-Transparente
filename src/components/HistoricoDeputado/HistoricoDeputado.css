@@ -2,9 +2,9 @@
 .historico-parlamentar {
   margin-top: 32px;
   padding: 24px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .historico-titulo {
@@ -15,7 +15,7 @@
 
 .historico-titulo svg,
 .historico-indicadores svg {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   flex-shrink: 0;
 }
 
@@ -37,7 +37,7 @@
   gap: 12px;
   padding: 20px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .historico-indicadores span {
@@ -66,9 +66,9 @@
 
 .historico-partidos span {
   padding: 8px 14px;
-  background: #d1fae5;
-  color: #065f46;
-  border-radius: 6px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  border-radius: var(--radius-sm);
   font-size: 13px;
   font-weight: 600;
 }
@@ -98,7 +98,7 @@
 }
 
 .historico-timeline time {
-  color: #047857;
+  color: var(--color-primary-text);
   font-size: 13px;
   font-weight: 600;
 }

@@ -1,22 +1,21 @@
 .bolso-page {
   max-width: 1140px;
   margin: 0 auto;
-  padding: 32px 24px 56px;
-  color: var(--text-primary);
+  padding: 28px 20px 56px;
+  font-family: var(--font-body);
+  color: var(--color-text);
 }
 
 .bolso-header h1 {
-  font-size: var(--text-3xl);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  margin: 0 0 10px;
+  font-size: 2rem;
+  margin: 0 0 8px;
 }
 
 .bolso-header p {
-  margin: 0 0 24px;
-  color: var(--text-secondary);
+  margin: 0 0 22px;
+  color: var(--color-text-2);
   font-size: 1.02rem;
-  max-width: 72ch;
+  line-height: 1.55;
 }
 
 .bolso-filtros {
@@ -24,7 +23,7 @@
   flex-wrap: wrap;
   gap: 16px;
   align-items: flex-end;
-  margin-bottom: 16px;
+  margin-bottom: 22px;
 }
 
 .bolso-filtros label {
@@ -32,37 +31,30 @@
   flex-direction: column;
   gap: 6px;
   font-weight: 700;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+  color: var(--color-text-2);
   min-width: 150px;
 }
 
 .bolso-filtros select {
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-medium);
-  font-size: 0.96rem;
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  font-size: 1rem;
+  background: var(--color-surface);
 }
 
 .bolso-busca {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
   padding: 0 12px;
-  background: var(--bg-elevated);
+  background: var(--color-surface);
   flex: 1;
   min-width: 240px;
-  color: var(--text-muted);
+  color: var(--color-muted);
   align-self: flex-end;
-}
-
-.bolso-busca:focus-within {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15);
 }
 
 .bolso-busca input {
@@ -70,13 +62,8 @@
   outline: none;
   padding: 10px 4px;
   width: 100%;
-  font-size: 0.94rem;
+  font-size: 0.95rem;
   background: transparent;
-  color: var(--text-primary);
-}
-
-.bolso-busca input::placeholder {
-  color: var(--text-muted);
 }
 
 .bolso-check {
@@ -85,8 +72,8 @@
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  font-size: 0.88rem;
-  color: var(--text-secondary);
+  font-size: 0.9rem;
+  color: var(--color-text-2);
   padding-bottom: 10px;
   cursor: pointer;
 }
@@ -94,32 +81,14 @@
 .bolso-check input {
   width: 16px;
   height: 16px;
-  accent-color: var(--brand-500);
-}
-
-.bolso-explicacao {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  background: var(--info-bg);
-  border: 1px solid var(--info-border);
-  color: var(--info);
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-  line-height: 1.45;
-  margin-bottom: 18px;
-}
-
-.bolso-explicacao strong {
-  color: var(--text-primary);
+  accent-color: #059669;
 }
 
 .bolso-loading {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-secondary);
+  color: var(--color-text-2);
   font-weight: 600;
 }
 
@@ -127,31 +96,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-border);
-  color: var(--warning);
+  background: var(--color-warning-soft);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning-text);
   padding: 12px 14px;
   border-radius: var(--radius-md);
   margin-bottom: 16px;
-  font-size: 0.92rem;
-}
-
-.bolso-aviso-info {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: var(--info-bg);
-  border: 1px solid var(--info-border);
-  color: var(--info);
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  margin: 10px 0;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-.bolso-aviso-info strong {
-  color: var(--text-primary);
+  font-size: 0.95rem;
 }
 
 .bolso-lista {
@@ -160,15 +111,10 @@
 }
 
 .bolso-card {
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  background: var(--color-surface);
   overflow: hidden;
-  transition: border-color var(--dur-fast);
-}
-
-.bolso-card:hover {
-  border-color: var(--border-medium);
 }
 
 .bolso-card > header {
@@ -176,17 +122,16 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 14px;
-  padding: 18px;
+  padding: 16px;
   flex-wrap: wrap;
 }
 
 .bolso-fonte {
   display: inline-block;
-  background: var(--accent-soft);
-  color: var(--accent-400);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  font-size: 0.68rem;
-  font-weight: 800;
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
+  font-size: 0.72rem;
+  font-weight: 700;
   padding: 2px 8px;
   border-radius: var(--radius-full);
   text-transform: uppercase;
@@ -196,9 +141,9 @@
 
 .bolso-objeto {
   display: inline-block;
-  background: rgba(148, 163, 184, 0.14);
-  color: var(--text-secondary);
-  font-size: 0.72rem;
+  background: var(--color-surface-3);
+  color: var(--color-text-2);
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: var(--radius-full);
@@ -207,49 +152,47 @@
 
 .bolso-card strong {
   display: block;
-  font-size: 1rem;
+  font-size: 1.02rem;
   margin-bottom: 4px;
-  color: var(--text-primary);
 }
 
 .bolso-data {
-  color: var(--text-muted);
-  font-size: 0.84rem;
+  color: var(--color-muted);
+  font-size: 0.86rem;
 }
 
 .bolso-btn-abrir {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-sm);
-  padding: 9px 14px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
   font-weight: 700;
-  font-size: 0.86rem;
-  color: var(--brand-400);
+  font-size: 0.9rem;
+  color: var(--color-success-text);
   cursor: pointer;
   white-space: nowrap;
 }
 
 .bolso-btn-abrir:hover {
-  background: var(--brand-soft);
-  border-color: rgba(52, 211, 153, 0.35);
+  background: var(--color-primary-soft);
 }
 
 .bolso-detalhe {
-  border-top: 1px dashed var(--border-subtle);
-  padding: 18px;
-  background: var(--bg-inset);
+  border-top: 1px dashed var(--color-border-strong);
+  padding: 16px;
+  background: var(--color-surface-2);
 }
 
 .bolso-placar {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin-bottom: 14px;
+  font-size: 0.92rem;
+  color: var(--color-text-2);
+  margin-bottom: 12px;
 }
 
 .bolso-placar span {
@@ -259,117 +202,64 @@
 }
 
 .bolso-placar-sim {
-  color: var(--success);
+  color: var(--color-success-text);
   font-weight: 700;
 }
 
 .bolso-placar-nao {
-  color: var(--danger);
+  color: var(--color-danger-text);
   font-weight: 700;
 }
 
 .bolso-tabela-wrap {
   overflow-x: auto;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: var(--color-surface);
 }
 
 .bolso-tabela {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
 .bolso-tabela th,
 .bolso-tabela td {
   padding: 10px 12px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--color-border);
   text-align: left;
 }
 
 .bolso-tabela th {
-  background: var(--bg-elevated);
-  color: var(--text-muted);
-  font-size: 0.76rem;
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.bolso-tabela tbody tr:hover {
-  background: rgba(148, 163, 184, 0.05);
 }
 
 .bolso-voto {
   display: inline-block;
-  font-weight: 800;
-  font-size: 0.76rem;
+  font-weight: 700;
+  font-size: 0.8rem;
   padding: 3px 10px;
   border-radius: var(--radius-full);
-  background: rgba(148, 163, 184, 0.14);
-  color: var(--text-secondary);
+  background: var(--color-surface-3);
+  color: var(--color-text-2);
 }
 
 .bolso-voto.voto-sim {
-  background: var(--success-bg);
-  color: var(--success);
-  border: 1px solid var(--success-border);
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .bolso-voto.voto-nao {
-  background: var(--danger-bg);
-  color: var(--danger);
-  border: 1px solid var(--danger-border);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .bolso-voto.voto-abstencao,
-.bolso-voto.voto-abstenção,
-.bolso-voto.voto-art-17 {
-  background: var(--warning-bg);
-  color: var(--warning);
-  border: 1px solid var(--warning-border);
-}
-
-.bolso-orientacoes {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--border-subtle);
-}
-
-.bolso-orientacoes h4 {
-  margin: 0 0 10px;
-  font-size: 0.95rem;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-primary);
-}
-
-.bolso-orientacoes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 10px;
-}
-
-.bolso-orientacao-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  font-size: 0.86rem;
-}
-
-.bolso-orientacao-partido {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-weight: 800;
-  color: var(--text-primary);
-}
-
-.bolso-orientacao-texto {
-  color: var(--text-secondary);
+.bolso-voto.voto-abstenção {
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }

@@ -1,94 +1,46 @@
-#root {
-  display: flex;
-  align-items: stretch;
+.main-content {
+  margin-left: 260px;
   min-height: 100vh;
-  background: var(--bg-canvas);
-  color: var(--text-primary);
 }
 
-.layout,
-.app-shell {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-  background: var(--bg-canvas);
-}
-
-.main-content,
 .page-content {
-  flex: 1 1 auto;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-6);
   min-width: 0;
-  margin-left: 0 !important;
-  padding: 28px 32px 56px;
-  background: transparent;
-  color: var(--text-primary);
-  overflow-x: hidden;
 }
 
-main {
-  color: var(--text-primary);
+.page-content h2 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-2xl);
 }
 
-main h1, main h2, main h3, main h4 {
-  color: var(--text-primary);
-  letter-spacing: -0.02em;
+.page-content p {
+  color: var(--color-muted);
 }
 
-main p {
-  color: var(--text-secondary);
-}
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0;
+    padding-top: 64px;
+  }
 
-main select,
-main input,
-main textarea {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  min-height: 42px;
-}
-
-main select option {
-  background: var(--bg-surface);
-  color: var(--text-primary);
-}
-
-main input::placeholder,
-main textarea::placeholder {
-  color: var(--text-muted);
-}
-
-main select:focus,
-main input:focus,
-main textarea:focus {
-  outline: 2px solid var(--border-focus);
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
-}
-
-main table {
-  color: var(--text-primary);
-  border-color: var(--border-subtle);
-}
-
-main th { color: var(--text-secondary); }
-main td { border-color: var(--border-subtle); }
-
-main button {
-  transition: background var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
-}
-
-main button:active { transform: translateY(1px); }
-
-@media (max-width: 900px) {
-  #root { flex-direction: column; }
-
-  .main-content,
   .page-content {
-    width: 100%;
-    padding: 16px 14px 48px;
+    padding: var(--space-4);
+  }
+
+  .main-content .header {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .page-content h2 {
+    font-size: var(--text-xl);
+  }
+
+  /* Área de toque mínima */
+  .main-content button,
+  .main-content select,
+  .main-content summary {
+    min-height: 44px;
   }
 }

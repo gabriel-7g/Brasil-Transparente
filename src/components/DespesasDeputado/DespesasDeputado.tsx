@@ -13,7 +13,7 @@ const moeda = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL'
 })
 
-const anoAtual = 2025
+const anoAtual = new Date().getFullYear()
 const anos = Array.from({ length: anoAtual - 2008 + 1 }, (_, i) => anoAtual - i)
 
 const meses = [
@@ -155,13 +155,13 @@ export default function DespesasDeputado({ id }: { id: string }) {
                       moeda.format(Number(v)),
                       nome === 'pago' ? 'Gasto pago' : 'Devolvido / estorno'
                     ]}
-                    cursor={{ fill: '#f1f5f9' }}
+                    cursor={{ fill: 'var(--color-surface-3)' }}
                   />
                   <Legend
                     formatter={v => (v === 'pago' ? 'Gasto pago (verde)' : 'Devolvido / estorno (laranja)')}
                   />
-                  <Bar dataKey="pago" name="pago" fill="#059669" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="devolvido" name="devolvido" fill="#f97316" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="pago" name="pago" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="devolvido" name="devolvido" fill="var(--color-accent)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : <p>Nenhuma despesa encontrada neste ano.</p>}

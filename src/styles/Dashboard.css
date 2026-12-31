@@ -12,9 +12,9 @@
 .dashboard-erro button {
   padding: 12px 20px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-white);
-  color: var(--color-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   cursor: pointer;
 }
@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -48,9 +48,9 @@
 .dashboard-painel {
   min-width: 0;
   padding: 24px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .dashboard-indicadores article {
@@ -60,7 +60,7 @@
 }
 
 .dashboard-indicadores svg {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .dashboard-indicadores span {
@@ -69,7 +69,7 @@
 }
 
 .dashboard-indicadores strong {
-  color: var(--color-dark);
+  color: var(--color-text);
   font-size: clamp(18px, 2vw, 26px);
   overflow-wrap: anywhere;
 }
@@ -85,7 +85,7 @@
 .dashboard-painel h2 {
   margin-bottom: 24px;
   font-size: 18px;
-  color: var(--color-dark);
+  color: var(--color-text);
 }
 
 .dashboard-painel .recharts-text {
@@ -96,9 +96,9 @@
   flex: 1;
   justify-content: space-between;
   padding: 18px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .dashboard-atalhos a:hover {
@@ -114,7 +114,7 @@
 }
 
 .dashboard-nota a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .dashboard-erro {

@@ -2,9 +2,9 @@
 .legislativo-card,
 .legislativo-estado {
   padding: 20px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .legislativo-filtros {
@@ -31,9 +31,9 @@
   height: 42px;
   padding: 0 12px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-white);
-  color: var(--color-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-weight: 400;
 }
@@ -48,16 +48,16 @@
   min-height: 42px;
   padding: 10px 16px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
   font: inherit;
   cursor: pointer;
 }
 
 .legislativo-filtros button:hover,
 .legislativo-paginacao button:hover:not(:disabled) {
-  background: #047857;
+  background: var(--color-primary);
 }
 
 .legislativo-resumo,
@@ -97,9 +97,9 @@
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border-radius: 6px;
-  background: #dcfce7;
-  color: #047857;
+  border-radius: var(--radius-sm);
+  background: var(--color-success-soft);
+  color: var(--color-primary-text);
   font-size: 12px;
   font-weight: 600;
 }
@@ -110,7 +110,7 @@
 
 .legislativo-card h2 {
   font-size: 19px;
-  color: var(--color-dark);
+  color: var(--color-text);
 }
 
 .legislativo-card p {
@@ -125,7 +125,7 @@
   align-items: center;
   gap: 8px;
   margin-top: auto;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -159,7 +159,7 @@
 }
 
 .legislativo-nota a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 @media (max-width: 1200px) {
@@ -186,7 +186,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -202,20 +202,20 @@
   gap: 16px;
   padding: 24px;
   margin-bottom: 20px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   overflow-wrap: anywhere;
 }
 
 .legislativo-painel h2 {
   font-size: 19px;
-  color: var(--color-dark);
+  color: var(--color-text);
 }
 
 .legislativo-painel h3 {
   font-size: 15px;
-  color: var(--color-dark);
+  color: var(--color-text);
 }
 
 .legislativo-painel p {
@@ -245,7 +245,7 @@
 }
 
 .legislativo-informacoes strong {
-  color: var(--color-dark);
+  color: var(--color-text);
   font-size: 14px;
 }
 
@@ -259,9 +259,9 @@
 
 .legislativo-acoes a {
   padding: 12px 16px;
-  background: var(--color-background);
+  background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .legislativo-acoes a:hover {
@@ -281,7 +281,7 @@
 }
 
 .legislativo-autores a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
 }
 
@@ -291,9 +291,9 @@
 
 .legislativo-tags span {
   padding: 8px 12px;
-  border-radius: 6px;
-  background: #dcfce7;
-  color: #047857;
+  border-radius: var(--radius-sm);
+  background: var(--color-success-soft);
+  color: var(--color-primary-text);
   font-size: 13px;
 }
 

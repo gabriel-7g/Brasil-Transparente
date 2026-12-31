@@ -78,8 +78,8 @@ export function orientacaoParlamentar(
 }
 
 export const coresOrientacao = {
-  Esquerda: { fundo: '#fee2e2', texto: '#b91c1c' },
-  Centro: { fundo: '#fef3c7', texto: '#854d0e' },
-  Direita: { fundo: '#dbeafe', texto: '#1d4ed8' },
-  'Não classificado': { fundo: '#f1f5f9', texto: '#475569' }
+  Esquerda: { fundo: 'var(--color-danger-soft)', texto: 'var(--color-danger-text)' },
+  Centro: { fundo: 'var(--color-warning-soft)', texto: 'var(--color-warning-text)' },
+  Direita: { fundo: 'var(--color-info-soft)', texto: 'var(--color-info-text)' },
+  'Não classificado': { fundo: 'var(--color-surface-3)', texto: 'var(--color-text-2)' }
 }

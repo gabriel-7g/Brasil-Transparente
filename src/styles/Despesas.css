@@ -1,11 +1,11 @@
 .ranking-filtros,
 .ranking-indicadores,
 .ranking-painel {
-  --ranking-primary-soft: #ecfdf5;
+  --ranking-primary-soft: var(--color-primary-soft);
   --ranking-primary-ring: rgb(5 150 105 / 0.22);
-  --ranking-primary-strong: #047857; /* mesmo verde do hover original */
-  --ranking-head-bg: #f1f5f9; /* mesmo fundo de cabeçalho original */
-  --ranking-border-strong: #cbd5e1;
+  --ranking-primary-strong: var(--color-primary-text); /* mesmo verde do hover original */
+  --ranking-head-bg: var(--color-surface-3); /* mesmo fundo de cabeçalho original */
+  --ranking-border-strong: var(--color-border-strong);
   --ranking-radius-control: 10px;
   --ranking-radius-card: 14px;
   --ranking-shadow:
@@ -19,11 +19,11 @@
     --ranking-primary-soft: color-mix(
       in srgb,
       var(--color-primary) 10%,
-      var(--color-white)
+      var(--color-surface)
     );
     --ranking-primary-ring: color-mix(
       in srgb,
-      var(--color-primary) 24%,
+      var(--color-primary-text) 24%,
       transparent
     );
   }
@@ -45,10 +45,10 @@
 .ranking-limpar {
   min-height: 46px;
   padding: 0 16px;
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--ranking-radius-control);
-  color: var(--color-dark);
+  color: var(--color-text);
   font: inherit; /* o botão estava com a fonte padrão do navegador */
   font-size: 14px;
   transition:
@@ -127,7 +127,7 @@
 }
 
 .ranking-limpar:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   border-color: var(--color-primary);
   background-color: var(--ranking-primary-soft);
 }
@@ -147,7 +147,7 @@
 .ranking-painel {
   min-width: 0;
   padding: 24px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--ranking-radius-card);
   box-shadow: var(--ranking-shadow);
@@ -166,9 +166,9 @@
   height: 22px;
   padding: 10px;
   margin-bottom: 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--ranking-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   align-self: flex-start;
 }
 
@@ -179,7 +179,7 @@
 }
 
 .ranking-indicadores strong {
-  color: var(--color-dark);
+  color: var(--color-text);
   font-size: 30px;
   font-weight: 700;
   line-height: 1.15;
@@ -194,7 +194,7 @@
    -------------------------------------------------------------------------- */
 .page-content .ranking-painel > h2 {
   margin: 0 0 16px;
-  color: var(--color-dark);
+  color: var(--color-text);
   font-size: 22px;
   font-weight: 700;
   line-height: 1.25;
@@ -217,7 +217,7 @@
   max-height: 750px;
   overflow: auto;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   scrollbar-width: thin;
   scrollbar-color: var(--ranking-border-strong) transparent;
 }
@@ -229,8 +229,8 @@
 
 .ranking-scroll::-webkit-scrollbar-thumb {
   background: var(--ranking-border-strong);
-  border: 2px solid var(--color-white);
-  border-radius: 999px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-full);
 }
 
 .ranking-scroll::-webkit-scrollbar-track {
@@ -276,7 +276,7 @@
 .ranking-painel td {
   position: relative;
   border-bottom: 1px solid var(--color-border);
-  color: var(--color-dark);
+  color: var(--color-text);
 }
 
 .ranking-painel tbody tr:last-child td {
@@ -284,7 +284,7 @@
 }
 
 .ranking-painel tbody tr:hover td {
-  background: var(--color-background);
+  background: var(--color-surface-2);
 }
 
 /* Colunas compactas; "Parlamentar" ocupa o espaço que sobra */
@@ -317,7 +317,7 @@
   bottom: 7px;
   width: calc((100% - 32px) * var(--pct, 0));
   height: 3px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--color-primary);
   opacity: 0.55;
 }
@@ -328,7 +328,7 @@
   align-items: center;
   gap: 14px;
   min-width: 240px;
-  color: var(--color-dark);
+  color: var(--color-text);
   font-weight: 600;
   text-decoration: none;
   transition: color 0.15s;
@@ -344,7 +344,7 @@
 .ranking-painel td a:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 4px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 /* Foto: era exibida no tamanho original; aqui vira avatar redondo */
@@ -366,7 +366,7 @@
 .ranking-tag {
   display: inline-block;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--ranking-primary-soft);
   color: var(--ranking-primary-strong);
   font-size: 12.5px;
@@ -392,9 +392,9 @@
   gap: 12px 16px;
   margin-bottom: 24px;
   padding: 16px 20px;
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
 }
 
 .ranking-estado p {
@@ -403,16 +403,16 @@
 
 .ranking-estado button {
   padding: 8px 14px;
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-muted);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 500;
 }
 
 .ranking-estado button:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   border-color: var(--color-primary);
 }
 
@@ -440,7 +440,7 @@
 }
 
 .ranking-nota a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 500;
   text-underline-offset: 3px;
 }

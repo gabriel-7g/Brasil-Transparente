@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import '../styles/Bolso.css'
 
-const API_CAMARA = '/api-camara'
+const API_CAMARA = 'https://dadosabertos.camara.leg.br/api/v2'
 const API_SENADO = '/senado-api'
 const ANO_MAX = Math.max(2026, new Date().getFullYear())
 const anos = Array.from({ length: ANO_MAX - 2018 + 1 }, (_, i) => ANO_MAX - i)

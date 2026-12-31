@@ -29,7 +29,7 @@ type Despesa = {
 }
 
 async function buscarPaginasDeputados(params: string, limitePaginas = 30): Promise<Deputado[]> {
-  const primeira = await fetch(`/api-camara/deputados?${params}&itens=100&pagina=1`)
+  const primeira = await fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados?${params}&itens=100&pagina=1`)
   if (!primeira.ok) return []
   const json = await primeira.json()
   let todos: Deputado[] = json.dados || []
@@ -45,7 +45,7 @@ async function buscarPaginasDeputados(params: string, limitePaginas = 30): Promi
       const bloco = paginas.slice(i, i + 8)
       const respostas = await Promise.all(
         bloco.map(p =>
-          fetch(`/api-camara/deputados?${params}&itens=100&pagina=${p}`)
+          fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados?${params}&itens=100&pagina=${p}`)
             .then(r => (r.ok ? r.json() : { dados: [] }))
             .then(j => j.dados || [])
         )
@@ -79,7 +79,7 @@ async function buscarTodosDeputados(): Promise<Deputado[]> {
 }
 
 async function buscarDespesas(id: number, ano: number): Promise<Despesa[]> {
-  const primeira = await fetch(`/api-camara/deputados/${id}/despesas?ano=${ano}&itens=100&pagina=1`)
+  const primeira = await fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados/${id}/despesas?ano=${ano}&itens=100&pagina=1`)
   if (!primeira.ok) return []
   const json = await primeira.json()
   let todas: Despesa[] = json.dados || []
@@ -95,7 +95,7 @@ async function buscarDespesas(id: number, ano: number): Promise<Despesa[]> {
       const bloco = paginas.slice(i, i + 6)
       const respostas = await Promise.all(
         bloco.map(p =>
-          fetch(`/api-camara/deputados/${id}/despesas?ano=${ano}&itens=100&pagina=${p}`)
+          fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados/${id}/despesas?ano=${ano}&itens=100&pagina=${p}`)
             .then(r => (r.ok ? r.json() : { dados: [] }))
             .then(j => j.dados || [])
         )
@@ -645,8 +645,8 @@ export default function ComparadorPage() {
                     <YAxis width={90} tickFormatter={v => brl.format(Number(v)).replace(',00', '')} />
                     <Tooltip formatter={v => brl.format(Number(v))} />
                     <Legend />
-                    <Bar dataKey={resultado.depA.nome} fill="#059669" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey={resultado.depB.nome} fill="#2563eb" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey={resultado.depA.nome} fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey={resultado.depB.nome} fill="var(--color-chart-2)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </section>

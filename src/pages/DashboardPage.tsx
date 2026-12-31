@@ -34,7 +34,7 @@ function GraficoRanking({ titulo, dados }: {
               domain={['auto', 'auto']} />
             <YAxis type="category" dataKey="nome" width={90} />
             <Tooltip formatter={v => moeda.format(Number(v))} />
-            <Bar dataKey="valor" name="Despesas" fill="#059669" />
+            <Bar dataKey="valor" name="Despesas" fill="var(--color-chart-1)" />
           </BarChart>
         </ResponsiveContainer>
       )}
@@ -129,7 +129,7 @@ export default function DashboardPage() {
                     <YAxis tickFormatter={v => compacto.format(v)} />
                     <Tooltip formatter={v => moeda.format(Number(v))} />
                     <Line type="linear" dataKey="valor" name="Despesas"
-                      stroke="#059669" strokeWidth={3}
+                      stroke="var(--color-chart-1)" strokeWidth={3}
                       dot={{ r: 3 }} connectNulls={false} />
                   </LineChart>
                 </ResponsiveContainer>
