@@ -13,8 +13,7 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'dev-cors-proxy',
-      apply: 'serve',
+      name: 'cors-proxy',
       transformIndexHtml: () => [
         { tag: 'script', children: fixCors, injectTo: 'head-prepend' }
       ],
