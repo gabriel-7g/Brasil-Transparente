@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/senado-api/:path*",
+      "destination": "https://legis.senado.leg.br/dadosabertos/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
