@@ -51,3 +51,222 @@
     flex: 1;
   }
 }
+/* Perfil do senador */
+.sen-perfil-page {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+.sen-perfil-page > *,
+.sen-perfil-page strong,
+.sen-perfil-page a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sp-topbar,
+.sp-section-topo,
+.sp-mandato-header,
+.sp-mandato-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sp-voltar,
+.sp-fonte-btn,
+.sp-rodape-fonte,
+.sp-section h2,
+.sp-contato-label,
+.sp-mandato-cargo,
+.sp-dado-label,
+.sp-suplentes-titulo,
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sp-voltar,
+.sp-fonte-btn {
+  min-height: 44px;
+  color: var(--color-primary-text);
+  font-size: var(--text-sm);
+}
+
+.sp-fonte-btn {
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.sp-loading,
+.sp-erro,
+.sp-vazio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+.sp-erro button {
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.sp-hero,
+.sp-info-card,
+.sp-section {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.sp-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.sp-foto-wrap {
+  width: 140px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-3);
+}
+
+.sp-foto-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-foto-fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: var(--text-2xl);
+}
+
+.sp-hero-info {
+  display: grid;
+  flex: 1 1 240px;
+  gap: var(--space-2);
+}
+
+.sp-hero-info h1 {
+  font-size: var(--text-3xl);
+}
+
+.sp-eyebrow,
+.sp-nome-completo,
+.sp-section-sub,
+.sp-contato-label,
+.sp-dado-label,
+.sp-info-card span,
+.sp-suplente-item span,
+.sp-rodape-fonte {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sp-chip {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.sp-chip-partido {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+}
+
+.sp-grid-info,
+.sp-contato-grid,
+.sp-mandato-grid,
+.sp-suplentes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.sp-info-card,
+.sp-contato-item,
+.sp-mandato-grid > div,
+.sp-suplente-item {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.sp-info-card {
+  padding: var(--space-4);
+}
+
+.sp-info-icone {
+  color: var(--color-primary-text);
+}
+
+.sp-section {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.sp-section h2 {
+  font-size: var(--text-lg);
+}
+
+.sp-contato-largo {
+  grid-column: 1 / -1;
+}
+
+.sp-mandatos-lista {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.sp-mandato-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.sp-suplentes {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 768px) {
+  .sen-perfil-page {
+    padding: var(--space-4);
+  }
+}

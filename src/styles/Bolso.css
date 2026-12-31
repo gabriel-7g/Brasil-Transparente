@@ -263,3 +263,60 @@
   background: var(--color-warning-soft);
   color: var(--color-warning-text);
 }
+/* Explicação e orientações dos partidos */
+.bolso-explicacao,
+.bolso-aviso-info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-info-border);
+  border-radius: var(--radius-md);
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
+  font-size: var(--text-sm);
+}
+
+.bolso-explicacao svg,
+.bolso-aviso-info svg {
+  flex-shrink: 0;
+}
+
+.bolso-orientacoes {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.bolso-orientacoes h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bolso-orientacoes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-2);
+}
+
+.bolso-orientacao-item {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.bolso-orientacao-partido {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.bolso-orientacao-texto {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}

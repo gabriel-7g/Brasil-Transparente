@@ -9,28 +9,45 @@ const API_URL = 'https://dadosabertos.camara.leg.br/api/v2'
 
 const headers = { Accept: 'application/json' }
 
+// Quantas páginas são pedidas ao mesmo tempo, sem sobrecarregar a API.
+const PAGINAS_POR_VEZ = 3
+
+type Pagina<T> = {
+  dados: T[]
+  links: { rel: string; href: string }[]
+}
+
+async function getPagina<T>(endpoint: string, pagina: number): Promise<Pagina<T>> {
+  const separador = endpoint.includes('?') ? '&' : '?'
+  const response = await fetch(
+    `${API_URL}${endpoint}${separador}pagina=${pagina}`,
+    { headers }
+  )
+
+  if (!response.ok)
+    throw new Error(`Erro HTTP ${response.status} na página ${pagina}`)
+
+  return await response.json() as Pagina<T>
+}
+
 async function getPaginado<T>(endpoint: string): Promise<T[]> {
-  const registros: T[] = []
-  let pagina = 1
+  // A primeira resposta informa qual é a última página.
+  const primeira = await getPagina<T>(endpoint, 1)
+  const ultima = primeira.links.find(link => link.rel === 'last')
+  const total = ultima
+    ? Number(new URL(ultima.href).searchParams.get('pagina')) || 1
+    : 1
 
-  while (true) {
-    const separador = endpoint.includes('?') ? '&' : '?'
-    const response = await fetch(
-      `${API_URL}${endpoint}${separador}pagina=${pagina}`,
-      { headers }
+  const registros = [...primeira.dados]
+
+  for (let inicio = 2; inicio <= total; inicio += PAGINAS_POR_VEZ) {
+    const quantidade = Math.min(PAGINAS_POR_VEZ, total - inicio + 1)
+    const lote = await Promise.all(
+      Array.from({ length: quantidade }, (_, i) =>
+        getPagina<T>(endpoint, inicio + i)
+      )
     )
-
-    if (!response.ok)
-      throw new Error(`Erro HTTP ${response.status} na página ${pagina}`)
-
-    const { dados, links } = await response.json() as {
-      dados: T[]
-      links: { rel: string }[]
-    }
-    registros.push(...dados)
-
-    if (!links.some(link => link.rel === 'next')) break
-    pagina++
+    lote.forEach(pagina => registros.push(...pagina.dados))
   }
 
   return registros
