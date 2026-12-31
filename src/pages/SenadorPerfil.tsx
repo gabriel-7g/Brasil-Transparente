@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
   ArrowLeft, Landmark, Mail, Phone, MapPin, Calendar,
-  Users, ExternalLink, RefreshCw, AlertTriangle,
+  Users, RefreshCw, AlertTriangle,
   Building2, UserCheck, Clock, FileText
 } from 'lucide-react'
 import '../styles/SenadorPerfil.css'
@@ -40,13 +40,6 @@ type PerfilSenador = {
   casaLegislativa: string
   paginaOficial: string
   mandatos: Mandato[]
-}
-
-function normalizar(txt: string) {
-  return (txt || '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
 }
 
 function iniciais(nome: string) {

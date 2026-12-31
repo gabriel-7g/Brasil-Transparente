@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import {
-  TrendingUp, TrendingDown, Minus, Landmark,
+  TrendingUp, Landmark,
   PiggyBank, Receipt, ArrowRight, RefreshCw,
   AlertTriangle, BookOpen
 } from 'lucide-react'
