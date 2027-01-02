@@ -49,8 +49,8 @@ export default function ProjetosPage() {
 
   return (
     <>
-      <Header title="Projetos e tramitação"
-        description="Pesquise e acompanhe proposições legislativas da Câmara dos Deputados." />
+      <Header title="Ideias em discussão"
+        description="Veja as ideias de lei que os deputados estão analisando." />
 
       <main className="page-content">
         <form className="legislativo-filtros" onSubmit={e => {

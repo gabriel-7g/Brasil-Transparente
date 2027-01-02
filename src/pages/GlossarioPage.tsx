@@ -63,7 +63,7 @@ export default function GlossarioPage() {
   return (
     <>
       <Header
-        title="Glossário político"
+        title="Palavras difíceis"
         description="Termos usados nas páginas de leis, projetos e votações, explicados de forma simples."
       />
 

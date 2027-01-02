@@ -8,6 +8,7 @@ import {
   CartesianGrid, ResponsiveContainer
 } from 'recharts'
 import '../styles/Comparador.css'
+import { getDespesas } from '../services/camara'
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const ANO_MAX = Math.max(2026, new Date().getFullYear())
@@ -78,32 +79,8 @@ async function buscarTodosDeputados(): Promise<Deputado[]> {
   return Array.from(mapa.values()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 }
 
-async function buscarDespesas(id: number, ano: number): Promise<Despesa[]> {
-  const primeira = await fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados/${id}/despesas?ano=${ano}&itens=100&pagina=1`)
-  if (!primeira.ok) return []
-  const json = await primeira.json()
-  let todas: Despesa[] = json.dados || []
-
-  const linkLast = (json.links || []).find((l: any) => l.rel === 'last')?.href
-  const totalPaginas = linkLast
-    ? Number(new URL(linkLast, window.location.origin).searchParams.get('pagina'))
-    : 1
-
-  if (totalPaginas > 1) {
-    const paginas = Array.from({ length: totalPaginas - 1 }, (_, i) => i + 2)
-    for (let i = 0; i < paginas.length; i += 6) {
-      const bloco = paginas.slice(i, i + 6)
-      const respostas = await Promise.all(
-        bloco.map(p =>
-          fetch(`https://dadosabertos.camara.leg.br/api/v2/deputados/${id}/despesas?ano=${ano}&itens=100&pagina=${p}`)
-            .then(r => (r.ok ? r.json() : { dados: [] }))
-            .then(j => j.dados || [])
-        )
-      )
-      respostas.forEach(lista => todas.push(...lista))
-    }
-  }
-  return todas
+function buscarDespesas(id: number, ano: number): Promise<Despesa[]> {
+  return getDespesas(String(id), ano)
 }
 
 function resumo(despesas: Despesa[]) {
@@ -339,10 +316,12 @@ export default function ComparadorPage() {
   const resB = useMemo(() => resumo(resultado?.despesasB || []), [resultado])
 
   const diferenca = resA.liquido - resB.liquido
+  // Porcentagem sempre calculada sobre quem gastou menos
+  const menor = Math.min(resA.liquido, resB.liquido)
   const percentual =
-    resB.liquido !== 0
-      ? Math.abs((diferenca / Math.abs(resB.liquido)) * 100).toFixed(1)
-      : '0'
+    menor > 0
+      ? ((Math.abs(diferenca) / menor) * 100).toFixed(1).replace('.', ',')
+      : null
 
   const quemGastouMais =
     resA.liquido > resB.liquido
@@ -566,7 +545,7 @@ export default function ComparadorPage() {
                     <h2 className="comp-winner-name">{quemGastouMais}</h2>
                     <p className="comp-verdict-text">
                       Em <strong>{resultado.ano}</strong>, {quemGastouMais} gastou{' '}
-                      <strong>{brl.format(Math.abs(diferenca))}</strong> a mais ({percentual}%)
+                      <strong>{brl.format(Math.abs(diferenca))}</strong> a mais{percentual && ` (${percentual}%)`}{' '}
                       que o outro deputado.
                     </p>
                     <p className="comp-verdict-sub">

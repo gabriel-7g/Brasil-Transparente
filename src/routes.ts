@@ -6,30 +6,30 @@ import {
 
 export const routeGroups = [
   {
-    title: 'Acompanhamento legislativo',
+    title: 'Leis',
     routes: [
-      { path: '/', title: 'Visão geral', icon: LayoutDashboard },
-      { path: '/leis', title: 'Leis publicadas', icon: Scale },
-      { path: '/projetos', title: 'Projetos e tramitação', icon: FileText },
-      { path: '/votacoes', title: 'Votações parlamentares', icon: Vote }
+      { path: '/', title: 'Começo', icon: LayoutDashboard },
+      { path: '/leis', title: 'Leis aprovadas', icon: Scale },
+      { path: '/projetos', title: 'Ideias em discussão', icon: FileText },
+      { path: '/votacoes', title: 'Como eles votaram', icon: Vote }
     ]
   },
   {
-    title: 'Transparência pública',
+    title: 'Políticos e dinheiro',
     routes: [
-      { path: '/parlamentares', title: 'Deputados federais', icon: Users },
+      { path: '/parlamentares', title: 'Deputados', icon: Users },
       { path: '/senadores', title: 'Senadores', icon: Landmark },
-      { path: '/bolso', title: 'Mexe no bolso', icon: Receipt },
-      { path: '/despesas/visao-geral', title: 'Painel de despesas', icon: ChartPie },
-      { path: '/despesas', title: 'Despesas públicas', icon: Wallet },
-      { path: '/comparador', title: 'Comparador', icon: ChartNoAxesColumn },
-      { path: '/partidos', title: 'Partidos políticos', icon: Flag }
+      { path: '/bolso', title: 'O que afeta seu bolso', icon: Receipt },
+      { path: '/despesas/visao-geral', title: 'Gastos em gráficos', icon: ChartPie },
+      { path: '/despesas', title: 'Gastos dos deputados', icon: Wallet },
+      { path: '/comparador', title: 'Comparar deputados', icon: ChartNoAxesColumn },
+      { path: '/partidos', title: 'Partidos', icon: Flag }
     ]
   },
   {
-    title: 'Informação',
+    title: 'Ajuda',
     routes: [
-      { path: '/glossario', title: 'Glossário político', icon: BookOpen },
+      { path: '/glossario', title: 'Palavras difíceis', icon: BookOpen },
       { path: '/sobre', title: 'Sobre o projeto', icon: Info }
     ]
   }

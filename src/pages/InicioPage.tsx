@@ -84,6 +84,13 @@ async function buscarJson(nomeArquivo: string) {
   throw new Error(`Não encontrei ${nomeArquivo}`)
 }
 
+const perguntas = [
+  ['/despesas', 'Quanto os deputados gastam?', 'Veja os gastos pagos com dinheiro público.'],
+  ['/parlamentares', 'Quem são os deputados?', 'Procure por nome, estado ou partido.'],
+  ['/bolso', 'O que mexe no meu bolso?', 'Votações sobre impostos, energia e combustível.'],
+  ['/leis', 'Quais são as leis novas?', 'Veja o que foi aprovado e publicado.']
+]
+
 export default function InicioPage() {
   const [indicadores, setIndicadores] = useState<IndicadorProcessado[]>([])
   const [medidas, setMedidas] = useState<Medida[]>([])
@@ -168,23 +175,33 @@ export default function InicioPage() {
 
   return (
     <main className="inicio-page">
-      <header className="inicio-header">
-        <h1>O Brasil em números, sem complicação.</h1>
-        <p>
-          Indicadores, impostos e glossário atualizados automaticamente a partir do
-          projeto <strong>Raio-X do Brasil</strong>, comparados com dezembro de 2022.
-        </p>
+      <header className="facil-topo">
+        <h1>Veja o que os políticos fazem em seu nome</h1>
+        <p>Quanto gastam, como votam e o que muda na sua vida. Explicado sem palavras difíceis.</p>
       </header>
 
-      <section className="inicio-governo">
-        <div className="inicio-governo-info">
-          <span>Fonte dos dados</span>
-          <strong>Raio-X do Brasil (GitHub)</strong>
-        </div>
-        <div className="inicio-governo-info">
-          <span>Comparação</span>
-          <strong>Dezembro de 2022</strong>
-        </div>
+      <section aria-labelledby="facil-titulo">
+        <h2 id="facil-titulo">O que você quer saber?</h2>
+        <ul className="facil-perguntas">
+          {perguntas.map(([para, pergunta, resposta]) => (
+            <li key={para}>
+              <Link to={para}>
+                <strong>{pergunta}</strong>
+                <span>{resposta}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="facil-quem">
+        <h2>Quem faz o quê</h2>
+        <dl>
+          <dt>Deputado</dt><dd>Representa a população. Cria e vota leis.</dd>
+          <dt>Senador</dt><dd>Representa o seu estado. Também cria e revisa leis.</dd>
+          <dt>Projeto</dt><dd>Uma ideia de lei. Ainda não vale.</dd>
+          <dt>Lei</dt><dd>Um projeto aprovado e publicado. Algumas só começam a valer depois.</dd>
+        </dl>
       </section>
 
       {carregando && (
@@ -202,13 +219,17 @@ export default function InicioPage() {
       {!carregando && (
         <>
           <section className="inicio-resumo">
-            <h2>Melhorou ou piorou desde a posse?</h2>
+            <h2>Como o país está, comparado a dezembro de 2022</h2>
             <p>
-              Os principais números do país hoje, comparados com dez/2022.
+              Fonte: projeto Raio-X do Brasil (GitHub).
               <span className="legenda-verde"> Verde quando melhorou</span>,
               <span className="legenda-vermelha"> vermelho quando piorou</span> e
               <span className="legenda-cinza"> cinza quando depende do ponto de vista</span>.
             </p>
+
+            {indicadores.length === 0 && (
+              <p>Os números não carregaram agora. Tente atualizar a página.</p>
+            )}
 
             {indicadores.length > 0 && (
               <div className="inicio-grid">
@@ -257,7 +278,7 @@ export default function InicioPage() {
 
           {glossario.length > 0 && (
             <section className="inicio-glossario">
-              <h2>Glossário político</h2>
+              <h2>Palavras difíceis, explicadas</h2>
               <p>Termos e siglas explicados de forma simples.</p>
               <div className="inicio-glossario-lista">
                 {glossario.map(item => (

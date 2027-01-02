@@ -63,8 +63,8 @@ export default function DashboardPage() {
   return (
     <>
       <Header
-        title="Painel de despesas"
-        description="Acompanhe os valores da cota parlamentar por ano, estado e partido."
+        title="Gastos em gráficos"
+        description="Veja os gastos por ano, estado e partido."
       />
 
       <main className="page-content">

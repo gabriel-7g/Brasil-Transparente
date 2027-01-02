@@ -85,8 +85,8 @@ export default function DespesasPage() {
   return (
     <>
       <Header
-        title="Despesas públicas"
-        description="Consulte o histórico de despesas da cota parlamentar."
+        title="Gastos dos deputados"
+        description="Veja quanto cada deputado gastou com dinheiro público."
       />
 
       <main className="page-content">

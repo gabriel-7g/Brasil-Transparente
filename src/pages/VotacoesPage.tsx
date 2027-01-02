@@ -59,7 +59,7 @@ export default function VotacoesPage() {
   return (
     <>
       <Header
-        title="Votações parlamentares"
+        title="Como eles votaram"
         description="Acompanhe as decisões e os votos registrados na Câmara dos Deputados."
       />
 

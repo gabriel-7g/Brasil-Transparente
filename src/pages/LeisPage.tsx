@@ -56,8 +56,8 @@ export default function LeisPage() {
 
   return (
     <>
-      <Header title="Leis publicadas"
-        description="Conheça as normas federais e consulte suas informações oficiais." />
+      <Header title="Leis aprovadas"
+        description="Veja as leis do país e a fonte oficial de cada uma." />
 
       <main className="page-content">
         <div className="legislativo-filtros">

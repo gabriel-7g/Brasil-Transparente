@@ -93,8 +93,8 @@ export default function DeputadosPage() {
   return (
     <>
       <Header
-        title="Deputados federais"
-        description="Consulte deputados atuais e de legislaturas anteriores."
+        title="Deputados"
+        description="Encontre deputados de hoje e de anos anteriores."
       />
 
       <main className="page-content">

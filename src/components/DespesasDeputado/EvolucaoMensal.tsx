@@ -42,7 +42,7 @@ export default function EvolucaoMensal({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 20 }}>
         <div style={{ padding: 16, border: '1px solid #e2e8f0', borderRadius: 12 }}>
           <span style={{ fontSize: 13, color: '#475569' }}>Total de gastos (pago)</span>
-          <strong style={{ display: 'block', fontSize: 24, color: '#0f766e' }}>{brl.format(gastos)}</strong>
+          <strong style={{ display: 'block', fontSize: 24, color: 'var(--color-primary-text)' }}>{brl.format(gastos)}</strong>
           {estornos > 0 && (
             <small style={{ color: '#c2410c' }}>
               Devolvido/estornado: -{brl.format(estornos)} | Saldo líquido: {brl.format(liquido)}
@@ -62,14 +62,14 @@ export default function EvolucaoMensal({
       </div>
 
       {tudoNegativo && (
-        <div style={{ background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412', padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14 }}>
+        <div style={{ background: 'var(--color-warning-soft)', border: '1px solid var(--color-warning-border)', color: 'var(--color-warning-text)', padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14 }}>
           <strong>Atenção:</strong> todos os registros vieram com valor negativo ({brl.format(liquido)}). Isso indica estornos/devoluções ou sinal invertido nos dados da API.
         </div>
       )}
 
-      <div style={{ background: '#fff', padding: 16, borderRadius: 12, border: '1px solid #e2e8f0' }}>
+      <div style={{ background: 'var(--color-surface)', padding: 16, borderRadius: 12, border: '1px solid var(--color-border)' }}>
         <h3 style={{ margin: 0 }}>Evolução mensal das despesas</h3>
-        <p style={{ margin: '4px 0 12px', fontSize: 13, color: '#64748b' }}>
+        <p style={{ margin: '4px 0 12px', fontSize: 13, color: 'var(--color-muted)' }}>
           <strong>Como ler:</strong> barra verde = gasto pago na cota; barra laranja = estorno/devolução (dinheiro que voltou).
         </p>
 
